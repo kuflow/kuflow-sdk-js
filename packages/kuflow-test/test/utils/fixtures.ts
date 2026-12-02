@@ -34,6 +34,9 @@ import type {
   Process,
   ProcessAction,
   ProcessCreateParams,
+  ProcessDefinition,
+  ProcessDefinitionPage,
+  ProcessDefinitionPageItem,
   ProcessItem,
   ProcessItemAiAssistance,
   ProcessItemPage,
@@ -473,6 +476,109 @@ export function mockWorker(): Worker {
     hostname: 'localhost',
     ip: '127.0.0.1',
     tenantId: randomUUID(),
+    createdBy: randomUUID(),
+    createdAt: new Date().toString(),
+    lastModifiedBy: randomUUID(),
+    lastModifiedAt: new Date().toString(),
+  }
+}
+
+export function mockProcessDefinitionPage(): ProcessDefinitionPage {
+  return {
+    metadata: {
+      size: 25,
+      page: 0,
+      totalElements: 1,
+      totalPages: 1,
+    },
+    content: [mockProcessDefinitionPageItem()],
+  }
+}
+
+export function mockProcessDefinitionPageItem(): ProcessDefinitionPageItem {
+  return {
+    id: randomUUID(),
+    code: `PROCESS_DEFINITION_${randomInt(1, 1_000)}`,
+    name: 'My process definition',
+    tenantId: randomUUID(),
+    state: 'PUBLISHED',
+    version: {
+      id: randomUUID(),
+      state: 'DRAFT',
+    },
+  }
+}
+
+export function mockProcessDefinition(): ProcessDefinition {
+  const processItemDefinitionId = randomUUID()
+
+  return {
+    id: randomUUID(),
+    code: `PROCESS_DEFINITION_${randomInt(1, 1_000)}`,
+    name: 'My process definition',
+    description: 'My process definition description',
+    tenantId: randomUUID(),
+    state: 'PUBLISHED',
+    version: {
+      id: randomUUID(),
+      state: 'DRAFT',
+    },
+    revision: randomUUID(),
+    encrypted: false,
+    idSequentialSupport: true,
+    documentRetentionDays: 90,
+    workflowEngine: 'TEMPORAL',
+    workflowTaskQueue: 'MY_TASK_QUEUE',
+    workflowType: 'MyWorkflow',
+    metadataStructureDataDefinitionCode: 'METADATA',
+    rbacEntries: [
+      {
+        role: 'PROCESS_INITIATOR',
+        principalType: 'EXPRESSION',
+        expression: '.metadata.value.owner',
+      },
+    ],
+    actionDefinitions: [
+      {
+        id: randomUUID(),
+        type: 'CREATE_TASK',
+        code: 'CREATE_TASK',
+        name: 'Create task',
+        roles: ['PROCESS_INITIATOR'],
+        createTask: {
+          processItemDefinitionCode: 'TASK',
+        },
+      },
+    ],
+    schedulers: [],
+    workflowCompleteRoles: [],
+    structureDataDefinitionEntries: [
+      {
+        id: randomUUID(),
+        code: 'METADATA',
+        name: 'Metadata',
+        jsonDefinition: {
+          type: 'FORMIO',
+          schema: {
+            components: [{ key: 'amount', type: 'number' }],
+          },
+          template: '{{amount}}',
+        },
+      },
+    ],
+    processItemDefinitions: [
+      {
+        id: processItemDefinitionId,
+        code: 'TASK',
+        name: 'Task',
+        type: 'TASK',
+        description: 'My task',
+        rbacEntries: [],
+        task: {
+          structureDataDefinitionCode: 'METADATA',
+        },
+      },
+    ],
     createdBy: randomUUID(),
     createdAt: new Date().toString(),
     lastModifiedBy: randomUUID(),

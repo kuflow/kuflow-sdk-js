@@ -30,6 +30,7 @@ import type {
   KuFlowRestClientGenerated,
 } from '../generated'
 import type { Document } from '../models'
+import { checkDocumentUriNotDeletedByDocumentRetention } from './documentRetention'
 
 /** Class containing DocumentOperations operations. */
 export class DocumentOperations {
@@ -113,6 +114,10 @@ export class DocumentOperations {
    * The credentials must be able to read the resource that owns the document; a document outside their reach,
    * or a uri that does not resolve to a document, answers `404`.
    *
+   * A `kuflow-file:` reference with `deleted-at` belongs to a document whose content was deleted by the document
+   * retention of its process definition: it is rejected at once with an `Error`, without calling the API, which
+   * would answer `404`.
+   *
    * @param documentUri Document URI to download, in `kuflow-file:` or `ku:` form.
    * @param options The options parameters.
    */
@@ -120,6 +125,8 @@ export class DocumentOperations {
     documentUri: string,
     options?: DocumentDownloadDocumentOptionalParams,
   ): Promise<DocumentDownloadDocumentResponse> {
+    checkDocumentUriNotDeletedByDocumentRetention(documentUri)
+
     return await this.documentOperations.downloadDocument(documentUri, options)
   }
 }

@@ -159,6 +159,220 @@ export interface JsonValueError {
   type?: string
 }
 
+export interface ProcessDefinitionPageItem {
+  id: string
+  code: string
+  name: string
+  tenantId: string
+  /**
+   * State of a Process Definition: DRAFT if it was never published, PUBLISHED if processes can be created from it,
+   * and UNPUBLISHED if no process can be created from it anymore.
+   *
+   */
+  state: ProcessDefinitionState
+  version: ProcessDefinitionVersion
+}
+
+export interface ProcessDefinitionVersion {
+  id: string
+  /**
+   * State of a version of a Process Definition: DRAFT while it is being edited, CURRENT for the one that new
+   * processes use, and SUPERSEDED once a later one was published.
+   *
+   */
+  state: ProcessDefinitionVersionState
+}
+
+/**
+ * The assignment of a role of a Process Definition, or of one of its tasks or threads, to a principal. A role
+ * with no principal comes once, without principalType.
+ *
+ */
+export interface ProcessDefinitionRbacEntry {
+  /** The code of the role, or of the role that a custom role belongs to. */
+  role: string
+  roleName?: string
+  roleArchived?: boolean
+  principalType?: ProcessDefinitionRbacPrincipalType
+  /** The id of the principal, also when it no longer exists. */
+  principalId?: string
+  /** With a GROUP principal that exists. */
+  groupCode?: string
+  /** With an API_KEY principal that exists. */
+  apiKeyCode?: string
+  /** With a TENANT_USER principal that exists. */
+  tenantUserEmail?: string
+  /** With an EXPRESSION principal. */
+  expression?: string
+}
+
+/**
+ * An action that the users of a process can run. The populated sub-field (`downloadable`, `startWorkflow`,
+ * `startRelatedProcess`, `createTask`, `createProcessItemThread`, `sendWorkflowSignal`) is dictated by `type`.
+ * Actions of type CREATE_PROCESS_ITEM_MESSAGE carry no additional details.
+ *
+ */
+export interface ProcessDefinitionActionDefinition {
+  id: string
+  /** Type of a Process action. */
+  type: ProcessActionType
+  code: string
+  name: string
+  executeAtStartup?: boolean
+  requireConfirmation?: boolean
+  confirmationDescription?: string
+  /** A jq expression over the process that says when the action is available. */
+  availabilityExpression?: string
+  icon?: string
+  /** The roles that can run it. */
+  roles: string[]
+  /** The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts. */
+  downloadable?: ProcessDefinitionActionDefinitionWorkflow
+  /** The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts. */
+  startWorkflow?: ProcessDefinitionActionDefinitionWorkflow
+  startRelatedProcess?: ProcessDefinitionActionDefinitionStartRelatedProcess
+  /**
+   * The task or thread that the action creates, by its code. When the version does not have it, by its id: KuFlow
+   * does not offer the action in the processes of that version. Actions belong to the process definition, and
+   * tasks and threads to each version. Empty when the action does not say which task or thread it creates.
+   *
+   */
+  createTask?: ProcessDefinitionActionDefinitionProcessItem
+  /**
+   * The task or thread that the action creates, by its code. When the version does not have it, by its id: KuFlow
+   * does not offer the action in the processes of that version. Actions belong to the process definition, and
+   * tasks and threads to each version. Empty when the action does not say which task or thread it creates.
+   *
+   */
+  createProcessItemThread?: ProcessDefinitionActionDefinitionProcessItem
+  sendWorkflowSignal?: ProcessDefinitionActionDefinitionSendWorkflowSignal
+}
+
+/** The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts. */
+export interface ProcessDefinitionActionDefinitionWorkflow {
+  taskQueue?: string
+  workflowType?: string
+}
+
+export interface ProcessDefinitionActionDefinitionStartRelatedProcess {
+  /** The Process Definition of the process that the action starts. */
+  processDefinitionId: string
+  /** Its code, while it exists. */
+  processDefinitionCode?: string
+}
+
+/**
+ * The task or thread that the action creates, by its code. When the version does not have it, by its id: KuFlow
+ * does not offer the action in the processes of that version. Actions belong to the process definition, and
+ * tasks and threads to each version. Empty when the action does not say which task or thread it creates.
+ *
+ */
+export interface ProcessDefinitionActionDefinitionProcessItem {
+  /** The code of the task or thread that the action creates, when the version has it. */
+  processItemDefinitionCode?: string
+  /** The id of the task or thread that the action creates, when the version does not have it. */
+  processItemDefinitionId?: string
+}
+
+export interface ProcessDefinitionActionDefinitionSendWorkflowSignal {
+  signalName: string
+  /** A form, with its parts as JSON. */
+  inputDefinition?: ProcessDefinitionJsonDefinition
+}
+
+/** A form, with its parts as JSON. */
+export interface ProcessDefinitionJsonDefinition {
+  type: ProcessDefinitionFormType
+  /** Dictionary of <any> */
+  schema: Record<string, any>
+  /** Dictionary of <any> */
+  uiSchema?: Record<string, any>
+  /** Dictionary of <any> */
+  sampleData?: Record<string, any>
+  /** Dictionary of <any> */
+  i18N?: Record<string, any>
+  /** A Handlebars template. */
+  template?: string
+}
+
+/** A schedule that starts processes of the Process Definition. */
+export interface ProcessDefinitionScheduler {
+  id: string
+  active: boolean
+  frequency?: ProcessDefinitionSchedulerFrequency
+  policy?: ProcessDefinitionSchedulerPolicy
+  /** The metadata of the processes that it starts. */
+  metadata?: Record<string, any>
+}
+
+export interface ProcessDefinitionSchedulerFrequency {
+  cronExpression?: string
+  timeZone?: string
+}
+
+export interface ProcessDefinitionSchedulerPolicy {
+  overlapPolicy?: ProcessDefinitionSchedulerOverlapPolicy
+}
+
+/** A form of the Process Definition. */
+export interface ProcessDefinitionStructureDataDefinitionEntry {
+  id: string
+  code: string
+  name: string
+  /** A form, with its parts as JSON. */
+  jsonDefinition: ProcessDefinitionJsonDefinition
+}
+
+/** A task or a thread of a Process Definition. */
+export interface ProcessItemDefinition {
+  id: string
+  code: string
+  name: string
+  type: ProcessItemDefinitionType
+  /** Of 1 to 4000 characters. Every task or thread has one, so a new one needs it. */
+  description?: string
+  /** Which notifications of a task are sent. */
+  notifications?: ProcessItemDefinitionNotifications
+  rbacEntries: ProcessDefinitionRbacEntry[]
+  /** What only a task has. */
+  task?: ProcessItemDefinitionTask
+}
+
+/** Which notifications of a task are sent. */
+export interface ProcessItemDefinitionNotifications {
+  processItemTaskCreatedCandidates?: boolean
+  processItemTaskAssignedOwner?: boolean
+  processItemTaskPendingReminderListed?: boolean
+  processItemTaskPendingReminder?: boolean
+}
+
+/** What only a task has. */
+export interface ProcessItemDefinitionTask {
+  /** The code of the form of the task. */
+  structureDataDefinitionCode?: string
+  /** The code of the form of the context of the task. */
+  contextDefinitionCode?: string
+  /** The robot that runs the task. */
+  robot?: ProcessItemDefinitionTaskRobot
+  aiAssistance?: ProcessItemDefinitionTaskAiAssistance
+}
+
+/** The robot that runs the task. */
+export interface ProcessItemDefinitionTaskRobot {
+  id: string
+  code: string
+  /** The one of the robot with the `id`. An update can leave it out, but not give another one. */
+  name?: string
+  operation?: string
+  canStartWhenTaskIsClaimed?: boolean
+  canCompleteTask?: boolean
+}
+
+export interface ProcessItemDefinitionTaskAiAssistance {
+  enabled?: boolean
+  prompt?: string
+}
+
 export interface ProcessDefinitionRef {
   id: string
   version: string
@@ -872,6 +1086,66 @@ export interface TenantUser extends AbstractAudited {
   tenantId: string
 }
 
+/**
+ * A whole Process Definition at one of its versions. Its parts refer to each other by code: the forms of the
+ * definition and of its tasks, and the task or thread of an action.
+ *
+ */
+export interface ProcessDefinition extends AbstractAudited {
+  id: string
+  code: string
+  name: string
+  description?: string
+  tenantId: string
+  /**
+   * State of a Process Definition: DRAFT if it was never published, PUBLISHED if processes can be created from it,
+   * and UNPUBLISHED if no process can be created from it anymore.
+   *
+   */
+  state: ProcessDefinitionState
+  version: ProcessDefinitionVersion
+  /**
+   * A hash of the whole definition at this version. Any change in it gives another one, including a change
+   * in its permissions or its schedulers.
+   *
+   */
+  revision: string
+  encrypted?: boolean
+  idSequentialSupport?: boolean
+  /**
+   * The days the documents of its finished processes are kept, counted from when a process is closed (no
+   * task left open and no action running). Then their content is deleted: the processes, their values and
+   * their history stay, and each reference gets `deleted-at`. Absent, the documents are kept for ever.
+   *
+   */
+  documentRetentionDays?: number
+  /** date-time notation as defined by RFC 3339, section 5.6, for example, 2017-07-21T17:32:28Z */
+  startAvailableDate?: string
+  /** date-time notation as defined by RFC 3339, section 5.6, for example, 2017-07-21T17:32:28Z */
+  endAvailableDate?: string
+  /** What runs the processes of a Process Definition. */
+  workflowEngine: ProcessDefinitionWorkflowEngine
+  workflowTaskQueue?: string
+  workflowType?: string
+  /**
+   * The serverless workflow, as JSON. Only with a SERVERLESS_WORKFLOW or SERVERLESS_WORKFLOW_V2 engine.
+   *
+   */
+  workflowDefinition?: Record<string, any>
+  /** The code of the form of the metadata of its processes. */
+  metadataStructureDataDefinitionCode?: string
+  /** The code of the form of the entity of its processes. */
+  entityStructureDataDefinitionCode?: string
+  rbacEntries: ProcessDefinitionRbacEntry[]
+  actionDefinitions: ProcessDefinitionActionDefinition[]
+  schedulers: ProcessDefinitionScheduler[]
+  workflowCompleteRoles: string[]
+  /** The forms of the definition and of its tasks. */
+  structureDataDefinitionEntries: ProcessDefinitionStructureDataDefinitionEntry[]
+  /** Its tasks and threads. */
+  processItemDefinitions: ProcessItemDefinition[]
+}
+
 export interface AbstractDeleted extends AbstractAudited {
   /** Who deleted this model, present only when it is deleted. */
   deletedBy?: string
@@ -1058,6 +1332,10 @@ export interface TenantUserPage extends Page {
   content: TenantUserPageItem[]
 }
 
+export interface ProcessDefinitionPage extends Page {
+  content: ProcessDefinitionPageItem[]
+}
+
 export interface ProcessPage extends Page {
   content: ProcessPageItem[]
 }
@@ -1211,10 +1489,24 @@ export type AuthenticationType = 'ENGINE_TOKEN' | 'ENGINE_CERTIFICATE'
 export type PrincipalType = 'USER' | 'APPLICATION' | 'SYSTEM'
 /** Defines values for TenantPricingPlan. */
 export type TenantPricingPlan = 'FREE' | 'PREMIUM' | 'UNLIMITED'
-/** Defines values for ProcessState. */
-export type ProcessState = 'RUNNING' | 'COMPLETED' | 'CANCELLED'
-/** Defines values for DeletedQueryParam. */
-export type DeletedQueryParam = 'EXCLUDE' | 'INCLUDE' | 'ONLY'
+/** Defines values for ProcessDefinitionState. */
+export type ProcessDefinitionState = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'
+/** Defines values for ProcessDefinitionVersionState. */
+export type ProcessDefinitionVersionState = 'DRAFT' | 'CURRENT' | 'SUPERSEDED'
+/** Defines values for ProcessDefinitionWorkflowEngine. */
+export type ProcessDefinitionWorkflowEngine =
+  | 'TEMPORAL'
+  | 'WEBHOOK'
+  | 'SERVERLESS_WORKFLOW'
+  | 'SERVERLESS_WORKFLOW_V2'
+  | 'NONE'
+/** Defines values for ProcessDefinitionRbacPrincipalType. */
+export type ProcessDefinitionRbacPrincipalType =
+  | 'TENANT_USER'
+  | 'GROUP'
+  | 'API_KEY'
+  | 'PROCESS_INITIATOR'
+  | 'EXPRESSION'
 /** Defines values for ProcessActionType. */
 export type ProcessActionType =
   | 'DOWNLOADABLE'
@@ -1224,6 +1516,16 @@ export type ProcessActionType =
   | 'CREATE_PROCESS_ITEM_MESSAGE'
   | 'CREATE_PROCESS_ITEM_THREAD'
   | 'SEND_WORKFLOW_SIGNAL'
+/** Defines values for ProcessDefinitionFormType. */
+export type ProcessDefinitionFormType = 'FORMIO' | 'JSON_FORMS'
+/** Defines values for ProcessDefinitionSchedulerOverlapPolicy. */
+export type ProcessDefinitionSchedulerOverlapPolicy = 'SKIP' | 'ALLOW_ALL'
+/** Defines values for ProcessItemDefinitionType. */
+export type ProcessItemDefinitionType = 'TASK' | 'THREAD'
+/** Defines values for ProcessState. */
+export type ProcessState = 'RUNNING' | 'COMPLETED' | 'CANCELLED'
+/** Defines values for DeletedQueryParam. */
+export type DeletedQueryParam = 'EXCLUDE' | 'INCLUDE' | 'ONLY'
 /** Defines values for ProcessActionStatus. */
 export type ProcessActionStatus = 'REQUESTED' | 'COMPLETED' | 'CANCELED' | 'ERROR'
 /** Defines values for JsonPatchOperationType. */
@@ -1404,6 +1706,56 @@ export interface TenantUserRetrieveTenantUserOptionalParams extends coreClient.O
 export type TenantUserRetrieveTenantUserResponse = TenantUser
 
 /** Optional parameters. */
+export interface ProcessDefinitionFindProcessDefinitionsOptionalParams extends coreClient.OperationOptions {
+  /** The number of records returned within a single API call. */
+  size?: number
+  /** The page number of the current page in the returned records, 0 is the first page. */
+  page?: number
+  /**
+   * Sorting criteria in the format: property{,asc|desc}. Example: createdAt,desc
+   *
+   * Default sort order is ascending. Multiple sort criteria are supported.
+   *
+   * Please refer to the method description for supported properties.
+   *
+   */
+  sort?: string[]
+  /** Filter by tenantId. */
+  tenantId?: string[]
+  /** Filter by process definition codes. */
+  processDefinitionCode?: string[]
+  /** Filter by process definition states. */
+  state?: ProcessDefinitionState[]
+  /**
+   * Filter by the process definitions whose name has every word of this text, in any order, without regard to
+   * case or accents.
+   *
+   */
+  name?: string
+}
+
+/** Contains response data for the findProcessDefinitions operation. */
+export type ProcessDefinitionFindProcessDefinitionsResponse = ProcessDefinitionPage
+
+/** Optional parameters. */
+export interface ProcessDefinitionRetrieveProcessDefinitionOptionalParams extends coreClient.OperationOptions {
+  /** The id of a version of the process definition. Without it, its latest version. */
+  version?: string
+}
+
+/** Contains response data for the retrieveProcessDefinition operation. */
+export type ProcessDefinitionRetrieveProcessDefinitionResponse = ProcessDefinition
+
+/** Optional parameters. */
+export interface ProcessDefinitionUpdateProcessDefinitionOptionalParams extends coreClient.OperationOptions {
+  /** When true, nothing is applied, and the answer is what it would be. */
+  dryRun?: boolean
+}
+
+/** Contains response data for the updateProcessDefinition operation. */
+export type ProcessDefinitionUpdateProcessDefinitionResponse = ProcessDefinition
+
+/** Optional parameters. */
 export interface ProcessFindProcessesOptionalParams extends coreClient.OperationOptions {
   /** The number of records returned within a single API call. */
   size?: number
@@ -1420,10 +1772,10 @@ export interface ProcessFindProcessesOptionalParams extends coreClient.Operation
   sort?: string[]
   /** Filter by tenantId. */
   tenantId?: string[]
-  /** Filter by process definition ids. */
-  processDefinitionId?: string[]
   /** Filter by process definition codes. */
   processDefinitionCode?: string[]
+  /** Filter by process definition ids. */
+  processDefinitionId?: string[]
   /** Filter by an array of process states. */
   state?: ProcessState[]
   /** Filter by an array of initiator ids, Principal ID. */
@@ -1582,10 +1934,10 @@ export interface ProcessItemFindProcessItemsOptionalParams extends coreClient.Op
   sort?: string[]
   /** Filter by tenantId. */
   tenantId?: string[]
-  /** Filter by process definition ids. */
-  processDefinitionId?: string[]
   /** Filter by process definition codes. */
   processDefinitionCode?: string[]
+  /** Filter by process definition ids. */
+  processDefinitionId?: string[]
   /**
    * Deleted Process Items filtering mode; when omitted, `EXCLUDE` applies. The Process Items of a deleted
    * Process are deleted with it. With `INCLUDE` or `ONLY`, deleted Process Items are returned with their

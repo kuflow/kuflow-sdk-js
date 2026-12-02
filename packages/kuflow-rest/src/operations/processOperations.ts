@@ -69,6 +69,7 @@ import type {
   ProcessCancelProcessItemsOptionalExtParams,
   ProcessFindProcessesOptionalExtParams,
 } from '../models'
+import { checkDocumentUriNotDeletedByDocumentRetention } from './documentRetention'
 
 /** Class containing ProcessOperations operations. */
 export class ProcessOperations {
@@ -415,6 +416,10 @@ export class ProcessOperations {
    * @deprecated use `DocumentOperations.downloadDocument` instead; it resolves any document the credentials
    * can read without requiring the owning Process in the path.
    *
+   * A `kuflow-file:` reference with `deleted-at` belongs to a document whose content was deleted by the document
+   * retention of its process definition: it is rejected at once with an `Error`, without calling the API, which
+   * would answer `404`.
+   *
    * @param id The resource ID.
    * @param documentUri Document URI to download.
    * @param options The options parameters.
@@ -424,6 +429,8 @@ export class ProcessOperations {
     documentUri: string,
     options?: ProcessDownloadProcessDocumentOptionalParams,
   ): Promise<ProcessDownloadProcessDocumentResponse> {
+    checkDocumentUriNotDeletedByDocumentRetention(documentUri)
+
     return await this.processOperations.downloadProcessDocument(id, documentUri, options)
   }
 }

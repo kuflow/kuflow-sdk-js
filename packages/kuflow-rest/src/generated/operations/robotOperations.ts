@@ -174,7 +174,7 @@ const downloadRobotAssetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.DefaultError,
     },
   },
-  queryParameters: [Parameters.typeParam2, Parameters.version, Parameters.platform, Parameters.architecture],
+  queryParameters: [Parameters.typeParam2, Parameters.version1, Parameters.platform, Parameters.architecture],
   urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [Parameters.accept2],
   serializer,

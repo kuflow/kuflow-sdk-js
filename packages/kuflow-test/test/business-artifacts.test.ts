@@ -552,5 +552,26 @@ describe('API /business-artifacts', () => {
 
       expect(body).toStrictEqual('{}')
     })
+
+    test('Check that a reference deleted by the document retention fails without calling the API', async () => {
+      const businessArtifactId = randomUUID()
+      const documentUri = `kuflow-file:uri=ku:business-artifact/${businessArtifactId}/documents/${randomUUID()};type=application/json;size=2;name=file.json;deleted-at=2026-11-27T10%3A15%3A30Z;`
+
+      const scope = nock('https://api.kuflow.com/v2024-06-14')
+        .get(`/business-artifacts/${businessArtifactId}/~actions/download-document`)
+        .query({
+          documentUri,
+        })
+        .reply(200, '{}')
+
+      await expect(
+        // eslint-disable-next-line @typescript-eslint/no-deprecated
+        kuFlowRestClient.businessArtifactOperations.downloadBusinessArtifactDocument(businessArtifactId, documentUri),
+      ).rejects.toThrow('The document file.json was deleted by the document retention on 2026-11-27T10:15:30Z')
+
+      expect(scope.isDone()).toBe(false)
+
+      nock.cleanAll()
+    })
   })
 })

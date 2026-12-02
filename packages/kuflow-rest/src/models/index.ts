@@ -27,6 +27,7 @@ import type * as coreRestPipeline from '@azure/core-rest-pipeline'
 import type {
   DeletedQueryParam,
   PrincipalType,
+  ProcessDefinitionState,
   ProcessItemTaskState,
   ProcessItemType,
   ProcessState,
@@ -39,6 +40,34 @@ export interface Document {
   contentType: string
 
   fileContent: coreRestPipeline.RequestBodyType
+}
+
+/** Optional parameters. */
+export interface ProcessDefinitionFindProcessDefinitionsOptionalExtParams extends coreClient.OperationOptions {
+  /** The number of records returned within a single API call. */
+  size?: number
+  /** The page number of the current page in the returned records, 0 is the first page. */
+  page?: number
+  /**
+   * Sorting criteria in the format: property{,asc|desc}. Example: createdAt,desc
+   *
+   * Default sort order is ascending. Multiple sort criteria are supported.
+   *
+   * Please refer to the method description for supported properties.
+   *
+   */
+  sort?: string | string[]
+  /** Filter by tenantId. */
+  tenantId?: string | string[]
+  /** Filter by process definition codes. */
+  processDefinitionCode?: string | string[]
+  /** Filter by process definition states. */
+  state?: ProcessDefinitionState | ProcessDefinitionState[]
+  /**
+   * Filter by the process definitions whose name has every word of this text, in any order, without regard to
+   * case or accents.
+   */
+  name?: string
 }
 
 /** Optional parameters. */
