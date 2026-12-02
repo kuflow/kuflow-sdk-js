@@ -21,6 +21,14 @@
  * THE SOFTWARE.
  */
 
+const PREFIX = 'kuflow-file:'
+const METADATA_URI = 'uri'
+const METADATA_TYPE = 'type'
+const METADATA_SIZE = 'size'
+const METADATA_NAME = 'name'
+const METADATA_ORIGINAL_NAME = 'original-name'
+const METADATA_DELETED_AT = 'deleted-at'
+
 export interface KuFlowFile {
   source: string
 
@@ -33,6 +41,13 @@ export interface KuFlowFile {
   size: number
 
   originalName: string | undefined
+
+  /**
+   * When the content of the document was deleted by the document retention of its process definition, as an
+   * ISO 8601 date-time. A deleted document keeps its reference, but downloading it answers 404. Undefined when the
+   * content of the document is available.
+   */
+  deletedAt: string | undefined
 }
 
 export function parseKuFlowFile(source: unknown): KuFlowFile | undefined {
@@ -44,11 +59,11 @@ export function parseKuFlowFile(source: unknown): KuFlowFile | undefined {
     return undefined
   }
 
-  if (!source.toLowerCase().startsWith('kuflow-file:')) {
+  if (!source.toLowerCase().startsWith(PREFIX)) {
     return undefined
   }
 
-  const sourceWithoutPrefix = source.slice('kuflow-file:'.length)
+  const sourceWithoutPrefix = source.slice(PREFIX.length)
 
   const keyValuePairs = sourceWithoutPrefix.split(';')
   const keyValueObject: Record<string, string | undefined> = {}
@@ -58,18 +73,19 @@ export function parseKuFlowFile(source: unknown): KuFlowFile | undefined {
     keyValueObject[key] = decodeURIComponent(value)
   }
 
-  const uri = keyValueObject.uri
-  const type = keyValueObject.type
-  const name = keyValueObject.name
-  const size = parseNumber(keyValueObject.size)
+  const uri = keyValueObject[METADATA_URI]
+  const type = keyValueObject[METADATA_TYPE]
+  const name = keyValueObject[METADATA_NAME]
+  const size = parseNumber(keyValueObject[METADATA_SIZE])
 
   if (uri == null || type == null || name == null || size == null) {
     return
   }
 
-  const originalName = keyValueObject['original-name']
+  const originalName = keyValueObject[METADATA_ORIGINAL_NAME]
+  const deletedAt = parseDateTime(keyValueObject[METADATA_DELETED_AT])
 
-  return { source, uri, type, name, size, originalName }
+  return { source, uri, type, name, size, originalName, deletedAt }
 }
 
 function parseNumber(value: string | undefined): number | undefined {
@@ -81,4 +97,12 @@ function parseNumber(value: string | undefined): number | undefined {
   } catch (ignored) {
     return undefined
   }
+}
+
+function parseDateTime(value: string | undefined): string | undefined {
+  if (value == null || Number.isNaN(Date.parse(value))) {
+    return undefined
+  }
+
+  return value
 }

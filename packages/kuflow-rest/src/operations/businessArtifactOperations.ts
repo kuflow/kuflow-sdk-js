@@ -66,6 +66,7 @@ import type {
   KuFlowRestClientGenerated,
 } from '../generated'
 import type { BusinessArtifactFindBusinessArtifactsOptionalExtParams, Document } from '../models'
+import { checkDocumentUriNotDeletedByDocumentRetention } from './documentRetention'
 
 /** Class containing BusinessArtifactOperations operations. */
 export class BusinessArtifactOperations {
@@ -399,6 +400,10 @@ export class BusinessArtifactOperations {
    * @deprecated use `DocumentOperations.downloadDocument` instead; it resolves any document the credentials
    * can read without requiring the owning Business Artifact in the path.
    *
+   * A `kuflow-file:` reference with `deleted-at` belongs to a document whose content was deleted by the document
+   * retention of its process definition: it is rejected at once with an `Error`, without calling the API, which
+   * would answer `404`.
+   *
    * @param id The resource ID.
    * @param documentUri Document URI to download.
    * @param options The options parameters.
@@ -408,6 +413,8 @@ export class BusinessArtifactOperations {
     documentUri: string,
     options?: BusinessArtifactDownloadBusinessArtifactDocumentOptionalParams,
   ): Promise<BusinessArtifactDownloadBusinessArtifactDocumentResponse> {
+    checkDocumentUriNotDeletedByDocumentRetention(documentUri)
+
     return await this.businessArtifactOperations.downloadBusinessArtifactDocument(id, documentUri, options)
   }
 }

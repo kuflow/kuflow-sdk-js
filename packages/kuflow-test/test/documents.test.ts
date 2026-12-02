@@ -117,5 +117,48 @@ describe('API /documents', () => {
 
       expect(body).toStrictEqual('{}')
     })
+
+    test('Check that a reference without deleted-at is downloaded', async () => {
+      const documentUri = `kuflow-file:uri=ku:business-artifact/${randomUUID()}/documents/${randomUUID()};type=application/json;size=2;name=file.json;`
+
+      const scope = nock('https://api.kuflow.com/v2024-06-14')
+        .get('/documents/~actions/download')
+        .query({
+          documentUri,
+        })
+        .reply(200, '{}')
+
+      const download = await kuFlowRestClient.documentOperations.downloadDocument(documentUri)
+
+      scope.done()
+
+      expect(download.readableStreamBody).toBeTruthy()
+      if (download.readableStreamBody == null) {
+        return
+      }
+
+      const body = await streamToString(download.readableStreamBody)
+
+      expect(body).toStrictEqual('{}')
+    })
+
+    test('Check that a reference deleted by the document retention fails without calling the API', async () => {
+      const documentUri = `kuflow-file:uri=ku:business-artifact/${randomUUID()}/documents/${randomUUID()};type=application/json;size=2;name=file.json;deleted-at=2026-11-27T10%3A15%3A30Z;`
+
+      const scope = nock('https://api.kuflow.com/v2024-06-14')
+        .get('/documents/~actions/download')
+        .query({
+          documentUri,
+        })
+        .reply(200, '{}')
+
+      await expect(kuFlowRestClient.documentOperations.downloadDocument(documentUri)).rejects.toThrow(
+        'The document file.json was deleted by the document retention on 2026-11-27T10:15:30Z',
+      )
+
+      expect(scope.isDone()).toBe(false)
+
+      nock.cleanAll()
+    })
   })
 })

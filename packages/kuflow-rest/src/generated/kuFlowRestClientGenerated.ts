@@ -32,6 +32,7 @@ import {
   GroupImpl,
   KmsImpl,
   PrincipalOperationsImpl,
+  ProcessDefinitionOperationsImpl,
   ProcessItemOperationsImpl,
   ProcessOperationsImpl,
   RobotOperationsImpl,
@@ -46,6 +47,7 @@ import type {
   Group,
   Kms,
   PrincipalOperations,
+  ProcessDefinitionOperations,
   ProcessItemOperations,
   ProcessOperations,
   RobotOperations,
@@ -100,6 +102,7 @@ export class KuFlowRestClientGenerated extends coreClient.ServiceClient {
     this.group = new GroupImpl(this)
     this.tenantOperations = new TenantOperationsImpl(this)
     this.tenantUserOperations = new TenantUserOperationsImpl(this)
+    this.processDefinitionOperations = new ProcessDefinitionOperationsImpl(this)
     this.processOperations = new ProcessOperationsImpl(this)
     this.processItemOperations = new ProcessItemOperationsImpl(this)
     this.businessArtifactOperations = new BusinessArtifactOperationsImpl(this)
@@ -114,6 +117,7 @@ export class KuFlowRestClientGenerated extends coreClient.ServiceClient {
   group: Group
   tenantOperations: TenantOperations
   tenantUserOperations: TenantUserOperations
+  processDefinitionOperations: ProcessDefinitionOperations
   processOperations: ProcessOperations
   processItemOperations: ProcessItemOperations
   businessArtifactOperations: BusinessArtifactOperations

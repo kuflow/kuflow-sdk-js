@@ -536,6 +536,741 @@ export const JsonValueError: coreClient.CompositeMapper = {
   },
 }
 
+export const ProcessDefinitionPageItem: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionPageItem',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      tenantId: {
+        serializedName: 'tenantId',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      state: {
+        serializedName: 'state',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'],
+        },
+      },
+      version: {
+        serializedName: 'version',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionVersion',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionVersion: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionVersion',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      state: {
+        serializedName: 'state',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['DRAFT', 'CURRENT', 'SUPERSEDED'],
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionRbacEntry: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionRbacEntry',
+    modelProperties: {
+      role: {
+        serializedName: 'role',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      roleName: {
+        serializedName: 'roleName',
+        type: {
+          name: 'String',
+        },
+      },
+      roleArchived: {
+        serializedName: 'roleArchived',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      principalType: {
+        serializedName: 'principalType',
+        type: {
+          name: 'Enum',
+          allowedValues: ['TENANT_USER', 'GROUP', 'API_KEY', 'PROCESS_INITIATOR', 'EXPRESSION'],
+        },
+      },
+      principalId: {
+        serializedName: 'principalId',
+        type: {
+          name: 'Uuid',
+        },
+      },
+      groupCode: {
+        serializedName: 'groupCode',
+        type: {
+          name: 'String',
+        },
+      },
+      apiKeyCode: {
+        serializedName: 'apiKeyCode',
+        type: {
+          name: 'String',
+        },
+      },
+      tenantUserEmail: {
+        serializedName: 'tenantUserEmail',
+        type: {
+          name: 'String',
+        },
+      },
+      expression: {
+        serializedName: 'expression',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionActionDefinition: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionActionDefinition',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      type: {
+        serializedName: 'type',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: [
+            'DOWNLOADABLE',
+            'START_RELATED_PROCESS',
+            'START_WORKFLOW',
+            'CREATE_TASK',
+            'CREATE_PROCESS_ITEM_MESSAGE',
+            'CREATE_PROCESS_ITEM_THREAD',
+            'SEND_WORKFLOW_SIGNAL',
+          ],
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      executeAtStartup: {
+        serializedName: 'executeAtStartup',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      requireConfirmation: {
+        serializedName: 'requireConfirmation',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      confirmationDescription: {
+        serializedName: 'confirmationDescription',
+        type: {
+          name: 'String',
+        },
+      },
+      availabilityExpression: {
+        serializedName: 'availabilityExpression',
+        type: {
+          name: 'String',
+        },
+      },
+      icon: {
+        serializedName: 'icon',
+        type: {
+          name: 'String',
+        },
+      },
+      roles: {
+        serializedName: 'roles',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'String',
+            },
+          },
+        },
+      },
+      downloadable: {
+        serializedName: 'downloadable',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionActionDefinitionWorkflow',
+        },
+      },
+      startWorkflow: {
+        serializedName: 'startWorkflow',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionActionDefinitionWorkflow',
+        },
+      },
+      startRelatedProcess: {
+        serializedName: 'startRelatedProcess',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionActionDefinitionStartRelatedProcess',
+        },
+      },
+      createTask: {
+        serializedName: 'createTask',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionActionDefinitionProcessItem',
+        },
+      },
+      createProcessItemThread: {
+        serializedName: 'createProcessItemThread',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionActionDefinitionProcessItem',
+        },
+      },
+      sendWorkflowSignal: {
+        serializedName: 'sendWorkflowSignal',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionActionDefinitionSendWorkflowSignal',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionActionDefinitionWorkflow: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionActionDefinitionWorkflow',
+    modelProperties: {
+      taskQueue: {
+        serializedName: 'taskQueue',
+        type: {
+          name: 'String',
+        },
+      },
+      workflowType: {
+        serializedName: 'workflowType',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionActionDefinitionStartRelatedProcess: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionActionDefinitionStartRelatedProcess',
+    modelProperties: {
+      processDefinitionId: {
+        serializedName: 'processDefinitionId',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      processDefinitionCode: {
+        serializedName: 'processDefinitionCode',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionActionDefinitionProcessItem: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionActionDefinitionProcessItem',
+    modelProperties: {
+      processItemDefinitionCode: {
+        serializedName: 'processItemDefinitionCode',
+        type: {
+          name: 'String',
+        },
+      },
+      processItemDefinitionId: {
+        serializedName: 'processItemDefinitionId',
+        type: {
+          name: 'Uuid',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionActionDefinitionSendWorkflowSignal: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionActionDefinitionSendWorkflowSignal',
+    modelProperties: {
+      signalName: {
+        serializedName: 'signalName',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      inputDefinition: {
+        serializedName: 'inputDefinition',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionJsonDefinition',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionJsonDefinition: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionJsonDefinition',
+    modelProperties: {
+      type: {
+        serializedName: 'type',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['FORMIO', 'JSON_FORMS'],
+        },
+      },
+      schema: {
+        serializedName: 'schema',
+        required: true,
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      uiSchema: {
+        serializedName: 'uiSchema',
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      sampleData: {
+        serializedName: 'sampleData',
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      i18N: {
+        serializedName: 'i18n',
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      template: {
+        serializedName: 'template',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionScheduler: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionScheduler',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      active: {
+        serializedName: 'active',
+        required: true,
+        type: {
+          name: 'Boolean',
+        },
+      },
+      frequency: {
+        serializedName: 'frequency',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionSchedulerFrequency',
+        },
+      },
+      policy: {
+        serializedName: 'policy',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionSchedulerPolicy',
+        },
+      },
+      metadata: {
+        serializedName: 'metadata',
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionSchedulerFrequency: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionSchedulerFrequency',
+    modelProperties: {
+      cronExpression: {
+        serializedName: 'cronExpression',
+        type: {
+          name: 'String',
+        },
+      },
+      timeZone: {
+        serializedName: 'timeZone',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionSchedulerPolicy: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionSchedulerPolicy',
+    modelProperties: {
+      overlapPolicy: {
+        serializedName: 'overlapPolicy',
+        type: {
+          name: 'Enum',
+          allowedValues: ['SKIP', 'ALLOW_ALL'],
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionStructureDataDefinitionEntry: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionStructureDataDefinitionEntry',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      jsonDefinition: {
+        serializedName: 'jsonDefinition',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionJsonDefinition',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessItemDefinition: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessItemDefinition',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      type: {
+        serializedName: 'type',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['TASK', 'THREAD'],
+        },
+      },
+      description: {
+        serializedName: 'description',
+        type: {
+          name: 'String',
+        },
+      },
+      notifications: {
+        serializedName: 'notifications',
+        type: {
+          name: 'Composite',
+          className: 'ProcessItemDefinitionNotifications',
+        },
+      },
+      rbacEntries: {
+        serializedName: 'rbacEntries',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ProcessDefinitionRbacEntry',
+            },
+          },
+        },
+      },
+      task: {
+        serializedName: 'task',
+        type: {
+          name: 'Composite',
+          className: 'ProcessItemDefinitionTask',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessItemDefinitionNotifications: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessItemDefinitionNotifications',
+    modelProperties: {
+      processItemTaskCreatedCandidates: {
+        serializedName: 'processItemTaskCreatedCandidates',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      processItemTaskAssignedOwner: {
+        serializedName: 'processItemTaskAssignedOwner',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      processItemTaskPendingReminderListed: {
+        serializedName: 'processItemTaskPendingReminderListed',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      processItemTaskPendingReminder: {
+        serializedName: 'processItemTaskPendingReminder',
+        type: {
+          name: 'Boolean',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessItemDefinitionTask: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessItemDefinitionTask',
+    modelProperties: {
+      structureDataDefinitionCode: {
+        serializedName: 'structureDataDefinitionCode',
+        type: {
+          name: 'String',
+        },
+      },
+      contextDefinitionCode: {
+        serializedName: 'contextDefinitionCode',
+        type: {
+          name: 'String',
+        },
+      },
+      robot: {
+        serializedName: 'robot',
+        type: {
+          name: 'Composite',
+          className: 'ProcessItemDefinitionTaskRobot',
+        },
+      },
+      aiAssistance: {
+        serializedName: 'aiAssistance',
+        type: {
+          name: 'Composite',
+          className: 'ProcessItemDefinitionTaskAiAssistance',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessItemDefinitionTaskRobot: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessItemDefinitionTaskRobot',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        type: {
+          name: 'String',
+        },
+      },
+      operation: {
+        serializedName: 'operation',
+        type: {
+          name: 'String',
+        },
+      },
+      canStartWhenTaskIsClaimed: {
+        serializedName: 'canStartWhenTaskIsClaimed',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      canCompleteTask: {
+        serializedName: 'canCompleteTask',
+        type: {
+          name: 'Boolean',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessItemDefinitionTaskAiAssistance: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessItemDefinitionTaskAiAssistance',
+    modelProperties: {
+      enabled: {
+        serializedName: 'enabled',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      prompt: {
+        serializedName: 'prompt',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
 export const ProcessDefinitionRef: coreClient.CompositeMapper = {
   type: {
     name: 'Composite',
@@ -2611,6 +3346,221 @@ export const TenantUser: coreClient.CompositeMapper = {
   },
 }
 
+export const ProcessDefinition: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinition',
+    modelProperties: {
+      ...AbstractAudited.type.modelProperties,
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      description: {
+        serializedName: 'description',
+        type: {
+          name: 'String',
+        },
+      },
+      tenantId: {
+        serializedName: 'tenantId',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      state: {
+        serializedName: 'state',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'],
+        },
+      },
+      version: {
+        serializedName: 'version',
+        type: {
+          name: 'Composite',
+          className: 'ProcessDefinitionVersion',
+        },
+      },
+      revision: {
+        serializedName: 'revision',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      encrypted: {
+        serializedName: 'encrypted',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      idSequentialSupport: {
+        serializedName: 'idSequentialSupport',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      documentRetentionDays: {
+        constraints: {
+          InclusiveMinimum: 1,
+        },
+        serializedName: 'documentRetentionDays',
+        type: {
+          name: 'Number',
+        },
+      },
+      startAvailableDate: {
+        serializedName: 'startAvailableDate',
+        type: {
+          name: 'String',
+        },
+      },
+      endAvailableDate: {
+        serializedName: 'endAvailableDate',
+        type: {
+          name: 'String',
+        },
+      },
+      workflowEngine: {
+        serializedName: 'workflowEngine',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['TEMPORAL', 'WEBHOOK', 'SERVERLESS_WORKFLOW', 'SERVERLESS_WORKFLOW_V2', 'NONE'],
+        },
+      },
+      workflowTaskQueue: {
+        serializedName: 'workflowTaskQueue',
+        type: {
+          name: 'String',
+        },
+      },
+      workflowType: {
+        serializedName: 'workflowType',
+        type: {
+          name: 'String',
+        },
+      },
+      workflowDefinition: {
+        serializedName: 'workflowDefinition',
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      metadataStructureDataDefinitionCode: {
+        serializedName: 'metadataStructureDataDefinitionCode',
+        type: {
+          name: 'String',
+        },
+      },
+      entityStructureDataDefinitionCode: {
+        serializedName: 'entityStructureDataDefinitionCode',
+        type: {
+          name: 'String',
+        },
+      },
+      rbacEntries: {
+        serializedName: 'rbacEntries',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ProcessDefinitionRbacEntry',
+            },
+          },
+        },
+      },
+      actionDefinitions: {
+        serializedName: 'actionDefinitions',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ProcessDefinitionActionDefinition',
+            },
+          },
+        },
+      },
+      schedulers: {
+        serializedName: 'schedulers',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ProcessDefinitionScheduler',
+            },
+          },
+        },
+      },
+      workflowCompleteRoles: {
+        serializedName: 'workflowCompleteRoles',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'String',
+            },
+          },
+        },
+      },
+      structureDataDefinitionEntries: {
+        serializedName: 'structureDataDefinitionEntries',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ProcessDefinitionStructureDataDefinitionEntry',
+            },
+          },
+        },
+      },
+      processItemDefinitions: {
+        serializedName: 'processItemDefinitions',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ProcessItemDefinition',
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
 export const AbstractDeleted: coreClient.CompositeMapper = {
   type: {
     name: 'Composite',
@@ -3225,6 +4175,29 @@ export const TenantUserPage: coreClient.CompositeMapper = {
             type: {
               name: 'Composite',
               className: 'TenantUserPageItem',
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
+export const ProcessDefinitionPage: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessDefinitionPage',
+    modelProperties: {
+      ...Page.type.modelProperties,
+      content: {
+        serializedName: 'content',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ProcessDefinitionPageItem',
             },
           },
         },

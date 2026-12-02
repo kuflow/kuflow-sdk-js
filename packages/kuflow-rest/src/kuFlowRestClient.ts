@@ -32,6 +32,7 @@ import {
   GroupOperations,
   KmsOperations,
   PrincipalOperations,
+  ProcessDefinitionOperations,
   ProcessItemOperations,
   ProcessOperations,
   RobotOperations,
@@ -90,6 +91,11 @@ export class KuFlowRestClient {
   public readonly tenantUserOperations: TenantUserOperations
 
   /**
+   * Process Definition API operations.
+   */
+  public readonly processDefinitionOperations: ProcessDefinitionOperations
+
+  /**
    * Process API operations.
    */
   public readonly processOperations: ProcessOperations
@@ -139,6 +145,7 @@ export class KuFlowRestClient {
     this.groupOperations = new GroupOperations(clientGenerated)
     this.tenantOperations = new TenantOperations(clientGenerated)
     this.tenantUserOperations = new TenantUserOperations(clientGenerated)
+    this.processDefinitionOperations = new ProcessDefinitionOperations(clientGenerated)
     this.processOperations = new ProcessOperations(clientGenerated)
     this.processItemOperations = new ProcessItemOperations(clientGenerated)
     this.businessArtifactOperations = new BusinessArtifactOperations(clientGenerated)

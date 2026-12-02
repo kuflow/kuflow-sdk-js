@@ -35,6 +35,7 @@ import {
   ProcessActionCreateParams as ProcessActionCreateParamsMapper,
   ProcessChangeInitiatorParams as ProcessChangeInitiatorParamsMapper,
   ProcessCreateParams as ProcessCreateParamsMapper,
+  ProcessDefinition as ProcessDefinitionMapper,
   ProcessEntityUpdateParams as ProcessEntityUpdateParamsMapper,
   ProcessItemAiAssistanceGenerateParams as ProcessItemAiAssistanceGenerateParamsMapper,
   ProcessItemCreateParams as ProcessItemCreateParamsMapper,
@@ -239,22 +240,6 @@ export const email: OperationQueryParameter = {
   collectionFormat: 'Multi',
 }
 
-export const processDefinitionId: OperationQueryParameter = {
-  parameterPath: ['options', 'processDefinitionId'],
-  mapper: {
-    serializedName: 'processDefinitionId',
-    type: {
-      name: 'Sequence',
-      element: {
-        type: {
-          name: 'Uuid',
-        },
-      },
-    },
-  },
-  collectionFormat: 'Multi',
-}
-
 export const processDefinitionCode: OperationQueryParameter = {
   parameterPath: ['options', 'processDefinitionCode'],
   mapper: {
@@ -272,6 +257,78 @@ export const processDefinitionCode: OperationQueryParameter = {
 }
 
 export const state: OperationQueryParameter = {
+  parameterPath: ['options', 'state'],
+  mapper: {
+    serializedName: 'state',
+    type: {
+      name: 'Sequence',
+      element: {
+        type: {
+          name: 'Enum',
+          allowedValues: ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'],
+        },
+      },
+    },
+  },
+  collectionFormat: 'Multi',
+}
+
+export const name: OperationQueryParameter = {
+  parameterPath: ['options', 'name'],
+  mapper: {
+    constraints: {
+      MaxLength: 200,
+    },
+    serializedName: 'name',
+    type: {
+      name: 'String',
+    },
+  },
+}
+
+export const version: OperationQueryParameter = {
+  parameterPath: ['options', 'version'],
+  mapper: {
+    serializedName: 'version',
+    type: {
+      name: 'Uuid',
+    },
+  },
+}
+
+export const processDefinition: OperationParameter = {
+  parameterPath: 'processDefinition',
+  mapper: ProcessDefinitionMapper,
+}
+
+export const dryRun: OperationQueryParameter = {
+  parameterPath: ['options', 'dryRun'],
+  mapper: {
+    defaultValue: false,
+    serializedName: 'dryRun',
+    type: {
+      name: 'Boolean',
+    },
+  },
+}
+
+export const processDefinitionId: OperationQueryParameter = {
+  parameterPath: ['options', 'processDefinitionId'],
+  mapper: {
+    serializedName: 'processDefinitionId',
+    type: {
+      name: 'Sequence',
+      element: {
+        type: {
+          name: 'Uuid',
+        },
+      },
+    },
+  },
+  collectionFormat: 'Multi',
+}
+
+export const state1: OperationQueryParameter = {
   parameterPath: ['options', 'state'],
   mapper: {
     serializedName: 'state',
@@ -758,7 +815,7 @@ export const typeParam2: OperationQueryParameter = {
   },
 }
 
-export const version: OperationQueryParameter = {
+export const version1: OperationQueryParameter = {
   parameterPath: 'version',
   mapper: {
     serializedName: 'version',
