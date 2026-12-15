@@ -326,6 +326,10 @@ export function mockBusinessArtifactPageItem(): BusinessArtifactPageItem {
   return {
     id: randomUUID(),
     tenantId: randomUUID(),
+    applicationRef: {
+      id: randomUUID(),
+      code: 'MY_APPLICATION_CODE',
+    },
     businessArtifactDefinitionRef: {
       id: randomUUID(),
       code: 'MY_BUSINESS_ARTIFACT_DEFINITION_CODE',
@@ -341,6 +345,10 @@ export function mockBusinessArtifact(): BusinessArtifact {
   return {
     id: randomUUID(),
     tenantId: randomUUID(),
+    applicationRef: {
+      id: randomUUID(),
+      code: 'MY_APPLICATION_CODE',
+    },
     businessArtifactDefinitionRef: {
       id: randomUUID(),
       code: 'MY_BUSINESS_ARTIFACT_DEFINITION_CODE',
@@ -380,6 +388,10 @@ export function mockBusinessArtifactFeedItemThread(): BusinessArtifactFeedItem {
     id: randomUUID(),
     type: 'THREAD',
     tenantId: randomUUID(),
+    applicationRef: {
+      id: randomUUID(),
+      code: 'MY_APPLICATION_CODE',
+    },
     businessArtifactDefinitionRef: {
       id: randomUUID(),
       code: 'MY_BUSINESS_ARTIFACT_DEFINITION_CODE',
@@ -406,6 +418,10 @@ export function mockBusinessArtifactFeedItemMessage(): BusinessArtifactFeedItem 
     id: randomUUID(),
     type: 'MESSAGE',
     tenantId: randomUUID(),
+    applicationRef: {
+      id: randomUUID(),
+      code: 'MY_APPLICATION_CODE',
+    },
     businessArtifactDefinitionRef: {
       id: randomUUID(),
       code: 'MY_BUSINESS_ARTIFACT_DEFINITION_CODE',

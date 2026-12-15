@@ -24,6 +24,7 @@
 import type { OperationParameter, OperationQueryParameter, OperationURLParameter } from '@azure/core-client'
 
 import {
+  Application as ApplicationMapper,
   AuthenticationCreateParams as AuthenticationCreateParamsMapper,
   BusinessArtifactActionCreateArtifactPrepareParams as BusinessArtifactActionCreateArtifactPrepareParamsMapper,
   BusinessArtifactActionCreateParams as BusinessArtifactActionCreateParamsMapper,
@@ -688,6 +689,27 @@ export const propertyPath: OperationQueryParameter = {
       name: 'String',
     },
   },
+}
+
+export const applicationCode: OperationQueryParameter = {
+  parameterPath: ['options', 'applicationCode'],
+  mapper: {
+    serializedName: 'applicationCode',
+    type: {
+      name: 'Sequence',
+      element: {
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+  collectionFormat: 'Multi',
+}
+
+export const application: OperationParameter = {
+  parameterPath: 'application',
+  mapper: ApplicationMapper,
 }
 
 export const businessArtifactDefinitionId: OperationQueryParameter = {

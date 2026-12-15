@@ -214,6 +214,10 @@ export function validateProcessItemAiAssistanceRetrieveRequest(request: ProcessI
 export function validateBusinessArtifactCreateRequest(request: BusinessArtifactCreateRequest): void {
   requireBusinessArtifactDefinition(request.businessArtifactDefinitionId, request.businessArtifactDefinitionCode)
   requireTenantIdWithBusinessArtifactDefinitionCode(request.tenantId, request.businessArtifactDefinitionCode)
+  requireApplicationCodeWithBusinessArtifactDefinitionCode(
+    request.applicationCode,
+    request.businessArtifactDefinitionCode,
+  )
 }
 
 export function validateBusinessArtifactRetrieveRequest(request: BusinessArtifactRetrieveRequest): void {
@@ -268,6 +272,10 @@ export function validateBusinessArtifactFeedItemCreateRequest(request: BusinessA
   requireType(request.type)
   requireBusinessArtifactDefinition(request.businessArtifactDefinitionId, request.businessArtifactDefinitionCode)
   requireTenantIdWithBusinessArtifactDefinitionCode(request.tenantId, request.businessArtifactDefinitionCode)
+  requireApplicationCodeWithBusinessArtifactDefinitionCode(
+    request.applicationCode,
+    request.businessArtifactDefinitionCode,
+  )
 
   if (request.type === 'THREAD') {
     if (request.thread?.title == null) {
@@ -362,6 +370,18 @@ function requireTenantIdWithBusinessArtifactDefinitionCode(
 ): void {
   if (businessArtifactDefinitionCode != null && tenantId == null) {
     fail("'tenantId' is required when using 'businessArtifactDefinitionCode'")
+  }
+}
+
+/**
+ * A code is only unique in its application.
+ */
+function requireApplicationCodeWithBusinessArtifactDefinitionCode(
+  applicationCode: unknown,
+  businessArtifactDefinitionCode: unknown,
+): void {
+  if (businessArtifactDefinitionCode != null && applicationCode == null) {
+    fail("'applicationCode' is required when using 'businessArtifactDefinitionCode'")
   }
 }
 

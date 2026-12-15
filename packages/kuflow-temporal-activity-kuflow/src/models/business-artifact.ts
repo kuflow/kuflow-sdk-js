@@ -49,6 +49,7 @@ export interface BusinessArtifactFindRequest {
   tenantIds?: string[]
   businessArtifactDefinitionIds?: string[]
   businessArtifactDefinitionCodes?: string[]
+  applicationCodes?: string[]
   values?: string[]
   deleted?: DeletedQueryParam
 }
@@ -62,6 +63,11 @@ export interface BusinessArtifactCreateRequest {
   businessArtifactDefinitionId?: string
   tenantId?: string
   businessArtifactDefinitionCode?: string
+  /**
+   * Code of the application of the business artifact definition. Required when using `businessArtifactDefinitionCode`:
+   * a code is only unique in its application.
+   */
+  applicationCode?: string
   data?: JsonValue
 }
 
@@ -158,6 +164,11 @@ export interface BusinessArtifactFeedItemCreateRequest {
   tenantId?: string
   businessArtifactDefinitionId?: string
   businessArtifactDefinitionCode?: string
+  /**
+   * Code of the application of the business artifact definition. Required when using `businessArtifactDefinitionCode`:
+   * a code is only unique in its application.
+   */
+  applicationCode?: string
   /**
    * ID of the thread in which the message is created; without it, the message is created at the top level of the
    * feed. Only allowed for items of type `MESSAGE`.

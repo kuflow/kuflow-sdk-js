@@ -70,7 +70,7 @@ export interface ProcessOperations {
   /**
    * List all the Processes that have been created and the credentials has access.
    *
-   * Available sort query values: id, createdAt, lastModifiedAt
+   * Available sort query values: createdAt, lastModifiedAt
    *
    * @param options The options parameters.
    */

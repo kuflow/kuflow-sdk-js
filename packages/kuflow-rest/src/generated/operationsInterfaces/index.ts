@@ -21,6 +21,7 @@
  * THE SOFTWARE.
  */
 
+export type * from './applicationOperations'
 export type * from './authenticationOperations'
 export type * from './businessArtifactOperations'
 export type * from './document'

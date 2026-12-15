@@ -1007,6 +1007,7 @@ export const createKuFlowActivities = (kuFlowRestClient: KuFlowRestClient): KuFl
       tenantId: request.tenantIds,
       businessArtifactDefinitionId: request.businessArtifactDefinitionIds,
       businessArtifactDefinitionCode: request.businessArtifactDefinitionCodes,
+      applicationCode: request.applicationCodes,
       value: request.values,
       deleted: request.deleted,
     }
@@ -1027,6 +1028,7 @@ export const createKuFlowActivities = (kuFlowRestClient: KuFlowRestClient): KuFl
       businessArtifactDefinitionId: request.businessArtifactDefinitionId,
       tenantId: request.tenantId,
       businessArtifactDefinitionCode: request.businessArtifactDefinitionCode,
+      applicationCode: request.applicationCode,
       data: request.data,
     })
 
@@ -1190,6 +1192,7 @@ export const createKuFlowActivities = (kuFlowRestClient: KuFlowRestClient): KuFl
       tenantId: request.tenantId,
       businessArtifactDefinitionId: request.businessArtifactDefinitionId,
       businessArtifactDefinitionCode: request.businessArtifactDefinitionCode,
+      applicationCode: request.applicationCode,
       businessArtifactFeedItemThreadId: request.businessArtifactFeedItemThreadId,
       status: request.status,
       progress: request.progress,

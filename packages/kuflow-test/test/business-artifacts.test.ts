@@ -95,6 +95,7 @@ describe('API /business-artifacts', () => {
           tenantId,
           businessArtifactDefinitionId,
           businessArtifactDefinitionCode: 'CODE',
+          applicationCode: 'APP',
           value: 'FIELD eq 1',
           deleted: 'INCLUDE',
         })
@@ -107,6 +108,7 @@ describe('API /business-artifacts', () => {
         tenantId,
         businessArtifactDefinitionId,
         businessArtifactDefinitionCode: 'CODE',
+        applicationCode: 'APP',
         value: 'FIELD eq 1',
         deleted: 'INCLUDE',
       })
@@ -122,6 +124,7 @@ describe('API /business-artifacts', () => {
           page: 0,
           sort: ['sort1', 'sort2'],
           businessArtifactDefinitionCode: ['CODE_1', 'CODE_2'],
+          applicationCode: ['APP_1', 'APP_2'],
           value: ['FIELD_1 eq 1', 'FIELD_2 contains a'],
         })
         .reply(200, {})
@@ -129,6 +132,7 @@ describe('API /business-artifacts', () => {
       await kuFlowRestClient.businessArtifactOperations.findBusinessArtifacts({
         sort: ['sort1', 'sort2'],
         businessArtifactDefinitionCode: ['CODE_1', 'CODE_2'],
+        applicationCode: ['APP_1', 'APP_2'],
         value: ['FIELD_1 eq 1', 'FIELD_2 contains a'],
       })
 
@@ -142,6 +146,7 @@ describe('API /business-artifacts', () => {
       const params: BusinessArtifactCreateParams = {
         id: expectedObject.id,
         businessArtifactDefinitionCode: expectedObject.businessArtifactDefinitionRef.code,
+        applicationCode: 'APP',
         tenantId: expectedObject.tenantId,
         data: { value: { key: 'value' } },
       }
@@ -150,7 +155,9 @@ describe('API /business-artifacts', () => {
         .post(
           '/business-artifacts',
           body =>
-            body.id === params.id && body.businessArtifactDefinitionCode === params.businessArtifactDefinitionCode,
+            body.id === params.id &&
+            body.businessArtifactDefinitionCode === params.businessArtifactDefinitionCode &&
+            body.applicationCode === 'APP',
         )
         .reply(201, JSON.stringify(expectedObject))
 
@@ -385,6 +392,7 @@ describe('API /business-artifacts', () => {
         type: 'THREAD',
         tenantId: expectedObject.tenantId,
         businessArtifactDefinitionCode: expectedObject.businessArtifactDefinitionRef.code,
+        applicationCode: 'APP',
         status: 'RUNNING',
         progress: { completed: 3, total: 10 },
         thread: { title: 'Invoice import' },
@@ -398,6 +406,7 @@ describe('API /business-artifacts', () => {
             body.type === 'THREAD' &&
             body.tenantId === params.tenantId &&
             body.businessArtifactDefinitionCode === params.businessArtifactDefinitionCode &&
+            body.applicationCode === 'APP' &&
             body.status === 'RUNNING' &&
             body.progress.completed === 3 &&
             body.progress.total === 10 &&
