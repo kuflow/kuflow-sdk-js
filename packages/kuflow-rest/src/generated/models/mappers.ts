@@ -1131,6 +1131,13 @@ export const ProcessItemDefinition: coreClient.CompositeMapper = {
           className: 'ProcessItemDefinitionTask',
         },
       },
+      hooks: {
+        serializedName: 'hooks',
+        type: {
+          name: 'Composite',
+          className: 'ProcessItemDefinitionHooks',
+        },
+      },
     },
   },
 }
@@ -1263,6 +1270,53 @@ export const ProcessItemDefinitionTaskAiAssistance: coreClient.CompositeMapper =
       },
       prompt: {
         serializedName: 'prompt',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessItemDefinitionHooks: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessItemDefinitionHooks',
+    modelProperties: {
+      processItemTaskPreComplete: {
+        serializedName: 'processItemTaskPreComplete',
+        type: {
+          name: 'Composite',
+          className: 'ProcessItemDefinitionHook',
+        },
+      },
+    },
+  },
+}
+
+export const ProcessItemDefinitionHook: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ProcessItemDefinitionHook',
+    modelProperties: {
+      activityName: {
+        constraints: {
+          MaxLength: 255,
+          MinLength: 1,
+        },
+        serializedName: 'activityName',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      activityTaskQueue: {
+        constraints: {
+          MaxLength: 255,
+          MinLength: 1,
+        },
+        serializedName: 'activityTaskQueue',
+        required: true,
         type: {
           name: 'String',
         },
@@ -2229,6 +2283,523 @@ export const ProcessItemTaskContextDataUpdateParams: coreClient.CompositeMapper 
   },
 }
 
+export const ApplicationPageItem: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ApplicationPageItem',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      tenantId: {
+        serializedName: 'tenantId',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+    },
+  },
+}
+
+export const ApplicationRbacEntry: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ApplicationRbacEntry',
+    modelProperties: {
+      role: {
+        serializedName: 'role',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      principalType: {
+        serializedName: 'principalType',
+        type: {
+          name: 'Enum',
+          allowedValues: ['TENANT_USER', 'GROUP', 'API_KEY', 'EXPRESSION'],
+        },
+      },
+      principalId: {
+        serializedName: 'principalId',
+        type: {
+          name: 'Uuid',
+        },
+      },
+      groupCode: {
+        serializedName: 'groupCode',
+        type: {
+          name: 'String',
+        },
+      },
+      apiKeyCode: {
+        serializedName: 'apiKeyCode',
+        type: {
+          name: 'String',
+        },
+      },
+      tenantUserEmail: {
+        serializedName: 'tenantUserEmail',
+        type: {
+          name: 'String',
+        },
+      },
+      expression: {
+        serializedName: 'expression',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const BusinessArtifactDefinition: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'BusinessArtifactDefinition',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      description: {
+        serializedName: 'description',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      icon: {
+        serializedName: 'icon',
+        type: {
+          name: 'String',
+        },
+      },
+      valueDefinition: {
+        serializedName: 'valueDefinition',
+        type: {
+          name: 'Composite',
+          className: 'BusinessArtifactDefinitionJsonDefinition',
+        },
+      },
+      actionDefinitions: {
+        serializedName: 'actionDefinitions',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'BusinessArtifactDefinitionActionDefinition',
+            },
+          },
+        },
+      },
+      defaultFilter: {
+        serializedName: 'defaultFilter',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'BusinessArtifactDefinitionFilterCriterion',
+            },
+          },
+        },
+      },
+      defaultSort: {
+        serializedName: 'defaultSort',
+        type: {
+          name: 'Composite',
+          className: 'BusinessArtifactDefinitionSort',
+        },
+      },
+      rbacEntries: {
+        serializedName: 'rbacEntries',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ApplicationRbacEntry',
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
+export const BusinessArtifactDefinitionJsonDefinition: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'BusinessArtifactDefinitionJsonDefinition',
+    modelProperties: {
+      type: {
+        serializedName: 'type',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['FORMIO', 'JSON_FORMS'],
+        },
+      },
+      schema: {
+        serializedName: 'schema',
+        required: true,
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      uiSchema: {
+        serializedName: 'uiSchema',
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      sampleData: {
+        serializedName: 'sampleData',
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      i18N: {
+        serializedName: 'i18n',
+        type: {
+          name: 'Dictionary',
+          value: { type: { name: 'any' } },
+        },
+      },
+      template: {
+        serializedName: 'template',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const BusinessArtifactDefinitionActionDefinition: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'BusinessArtifactDefinitionActionDefinition',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      type: {
+        serializedName: 'type',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['START_WORKFLOW', 'START_PROCESS', 'DOWNLOADABLE', 'CREATE_BUSINESS_ARTIFACT'],
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      requireConfirmation: {
+        serializedName: 'requireConfirmation',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      confirmationDescription: {
+        serializedName: 'confirmationDescription',
+        type: {
+          name: 'String',
+        },
+      },
+      executionType: {
+        serializedName: 'executionType',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['INDIVIDUAL', 'BATCH', 'GENERIC'],
+        },
+      },
+      batchExecutionMode: {
+        serializedName: 'batchExecutionMode',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['PER_ARTIFACT', 'BULK'],
+        },
+      },
+      availabilityExpression: {
+        serializedName: 'availabilityExpression',
+        type: {
+          name: 'String',
+        },
+      },
+      icon: {
+        serializedName: 'icon',
+        type: {
+          name: 'String',
+        },
+      },
+      roles: {
+        serializedName: 'roles',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'String',
+            },
+          },
+        },
+      },
+      downloadable: {
+        serializedName: 'downloadable',
+        type: {
+          name: 'Composite',
+          className: 'BusinessArtifactDefinitionActionDefinitionWorkflow',
+        },
+      },
+      startWorkflow: {
+        serializedName: 'startWorkflow',
+        type: {
+          name: 'Composite',
+          className: 'BusinessArtifactDefinitionActionDefinitionWorkflow',
+        },
+      },
+      startProcess: {
+        serializedName: 'startProcess',
+        type: {
+          name: 'Composite',
+          className: 'BusinessArtifactDefinitionActionDefinitionStartProcess',
+        },
+      },
+      createBusinessArtifact: {
+        serializedName: 'createBusinessArtifact',
+        type: {
+          name: 'Composite',
+          className: 'BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact',
+        },
+      },
+    },
+  },
+}
+
+export const BusinessArtifactDefinitionActionDefinitionWorkflow: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'BusinessArtifactDefinitionActionDefinitionWorkflow',
+    modelProperties: {
+      taskQueue: {
+        serializedName: 'taskQueue',
+        type: {
+          name: 'String',
+        },
+      },
+      workflowType: {
+        serializedName: 'workflowType',
+        type: {
+          name: 'String',
+        },
+      },
+      inputDefinition: {
+        serializedName: 'inputDefinition',
+        type: {
+          name: 'Composite',
+          className: 'BusinessArtifactDefinitionJsonDefinition',
+        },
+      },
+    },
+  },
+}
+
+export const BusinessArtifactDefinitionActionDefinitionStartProcess: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'BusinessArtifactDefinitionActionDefinitionStartProcess',
+    modelProperties: {
+      processDefinitionId: {
+        serializedName: 'processDefinitionId',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      processDefinitionCode: {
+        serializedName: 'processDefinitionCode',
+        type: {
+          name: 'String',
+        },
+      },
+      metadataExpression: {
+        serializedName: 'metadataExpression',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact',
+    modelProperties: {
+      businessArtifactDefinitionCode: {
+        serializedName: 'businessArtifactDefinitionCode',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      dataExpression: {
+        serializedName: 'dataExpression',
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
+export const BusinessArtifactDefinitionFilterCriterion: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'BusinessArtifactDefinitionFilterCriterion',
+    modelProperties: {
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      operation: {
+        serializedName: 'operation',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['EQUAL', 'LESS_THAN_OR_EQUAL_TO', 'GREATER_THAN_OR_EQUAL_TO', 'BETWEEN', 'CONTAINS', 'IN'],
+        },
+      },
+      values: {
+        serializedName: 'values',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'String',
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
+export const BusinessArtifactDefinitionSort: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'BusinessArtifactDefinitionSort',
+    modelProperties: {
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      direction: {
+        serializedName: 'direction',
+        required: true,
+        type: {
+          name: 'Enum',
+          allowedValues: ['ASC', 'DESC'],
+        },
+      },
+    },
+  },
+}
+
+export const ApplicationRef: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ApplicationRef',
+    modelProperties: {
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+    },
+  },
+}
+
 export const BusinessArtifactDefinitionRef: coreClient.CompositeMapper = {
   type: {
     name: 'Composite',
@@ -2273,6 +2844,12 @@ export const BusinessArtifactCreateParams: coreClient.CompositeMapper = {
         serializedName: 'tenantId',
         type: {
           name: 'Uuid',
+        },
+      },
+      applicationCode: {
+        serializedName: 'applicationCode',
+        type: {
+          name: 'String',
         },
       },
       businessArtifactDefinitionCode: {
@@ -2655,6 +3232,12 @@ export const BusinessArtifactFeedItemCreateParams: coreClient.CompositeMapper = 
         serializedName: 'businessArtifactDefinitionId',
         type: {
           name: 'Uuid',
+        },
+      },
+      applicationCode: {
+        serializedName: 'applicationCode',
+        type: {
+          name: 'String',
         },
       },
       businessArtifactDefinitionCode: {
@@ -3673,6 +4256,95 @@ export const ProcessAction: coreClient.CompositeMapper = {
   },
 }
 
+export const Application: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'Application',
+    modelProperties: {
+      ...AbstractAudited.type.modelProperties,
+      id: {
+        serializedName: 'id',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      code: {
+        serializedName: 'code',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      name: {
+        serializedName: 'name',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      description: {
+        serializedName: 'description',
+        type: {
+          name: 'String',
+        },
+      },
+      icon: {
+        serializedName: 'icon',
+        type: {
+          name: 'String',
+        },
+      },
+      encrypted: {
+        serializedName: 'encrypted',
+        type: {
+          name: 'Boolean',
+        },
+      },
+      tenantId: {
+        serializedName: 'tenantId',
+        required: true,
+        type: {
+          name: 'Uuid',
+        },
+      },
+      revision: {
+        serializedName: 'revision',
+        required: true,
+        type: {
+          name: 'String',
+        },
+      },
+      rbacEntries: {
+        serializedName: 'rbacEntries',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ApplicationRbacEntry',
+            },
+          },
+        },
+      },
+      businessArtifactDefinitions: {
+        serializedName: 'businessArtifactDefinitions',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'BusinessArtifactDefinition',
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
 export const BusinessArtifactAction: coreClient.CompositeMapper = {
   type: {
     name: 'Composite',
@@ -3767,6 +4439,13 @@ export const BusinessArtifactFeedItem: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: 'Uuid',
+        },
+      },
+      applicationRef: {
+        serializedName: 'applicationRef',
+        type: {
+          name: 'Composite',
+          className: 'ApplicationRef',
         },
       },
       businessArtifactDefinitionRef: {
@@ -4252,6 +4931,29 @@ export const ProcessItemPage: coreClient.CompositeMapper = {
   },
 }
 
+export const ApplicationPage: coreClient.CompositeMapper = {
+  type: {
+    name: 'Composite',
+    className: 'ApplicationPage',
+    modelProperties: {
+      ...Page.type.modelProperties,
+      content: {
+        serializedName: 'content',
+        required: true,
+        type: {
+          name: 'Sequence',
+          element: {
+            type: {
+              name: 'Composite',
+              className: 'ApplicationPageItem',
+            },
+          },
+        },
+      },
+    },
+  },
+}
+
 export const BusinessArtifactPage: coreClient.CompositeMapper = {
   type: {
     name: 'Composite',
@@ -4414,6 +5116,7 @@ export const ProcessPageItem: coreClient.CompositeMapper = {
       },
       initiatorId: {
         serializedName: 'initiatorId',
+        required: true,
         type: {
           name: 'Uuid',
         },
@@ -4486,6 +5189,7 @@ export const Process: coreClient.CompositeMapper = {
       },
       initiatorId: {
         serializedName: 'initiatorId',
+        required: true,
         type: {
           name: 'Uuid',
         },
@@ -4682,6 +5386,13 @@ export const BusinessArtifactPageItem: coreClient.CompositeMapper = {
           name: 'Uuid',
         },
       },
+      applicationRef: {
+        serializedName: 'applicationRef',
+        type: {
+          name: 'Composite',
+          className: 'ApplicationRef',
+        },
+      },
       businessArtifactDefinitionRef: {
         serializedName: 'businessArtifactDefinitionRef',
         type: {
@@ -4717,6 +5428,13 @@ export const BusinessArtifact: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: 'Uuid',
+        },
+      },
+      applicationRef: {
+        serializedName: 'applicationRef',
+        type: {
+          name: 'Composite',
+          className: 'ApplicationRef',
         },
       },
       businessArtifactDefinitionRef: {

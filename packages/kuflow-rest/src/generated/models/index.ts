@@ -336,6 +336,33 @@ export interface ProcessItemDefinition {
   rbacEntries: ProcessDefinitionRbacEntry[]
   /** What only a task has. */
   task?: ProcessItemDefinitionTask
+  /**
+   * Activities of a worker of the organization that a task calls at a given moment, and waits for. Only a task has
+   * them. They belong to the task, not to a version of the Process Definition: every version has the same ones, and
+   * processes already started call them as they are now. So `updateProcessDefinition` changes them only while the
+   * draft is the only version that has the task.
+   *
+   * `processItemTaskPreComplete` is called when the task is completed, before it is, whoever completes it: a user,
+   * an application or a robot. The activity receives:
+   * - `processId` and `processItemId`;
+   * - `processDefinitionRef` and `processItemDefinitionRef`: the definitions and the versions that the process and
+   *   the task run, so that a worker can tell apart the forms of the versions still running;
+   * - `completedBy`: the principal that completes the task (`id` and `type`: `USER`, `APPLICATION` or `SYSTEM`);
+   * - `data`: the data of the task, already valid for its form.
+   *
+   * It answers:
+   * - `result`: `OK` lets the task be completed; `OK_AND_UPDATE` completes it with the `data` of the answer, which
+   *   has to be valid for the form of the task, read only fields included; `REJECTED` keeps the task as it is, and
+   *   needs one `ERROR` message at least;
+   * - `messages`: each with a `level` (`INFO`, `WARN` or `ERROR`), a `message`, and an optional `path`, the JSON
+   *   Pointer (RFC 6901) of a field in the data of the task, e.g. `/items/2/amount`; in a key, `~1` stands for `/`
+   *   and `~0` for `~`. `ERROR` messages only go with `REJECTED`.
+   *
+   * When the task is completed, the messages are added to its log. An answer that breaks these rules is a failure
+   * of the hook: see `completeProcessItemTask`.
+   *
+   */
+  hooks?: ProcessItemDefinitionHooks
 }
 
 /** Which notifications of a task are sent. */
@@ -371,6 +398,48 @@ export interface ProcessItemDefinitionTaskRobot {
 export interface ProcessItemDefinitionTaskAiAssistance {
   enabled?: boolean
   prompt?: string
+}
+
+/**
+ * Activities of a worker of the organization that a task calls at a given moment, and waits for. Only a task has
+ * them. They belong to the task, not to a version of the Process Definition: every version has the same ones, and
+ * processes already started call them as they are now. So `updateProcessDefinition` changes them only while the
+ * draft is the only version that has the task.
+ *
+ * `processItemTaskPreComplete` is called when the task is completed, before it is, whoever completes it: a user,
+ * an application or a robot. The activity receives:
+ * - `processId` and `processItemId`;
+ * - `processDefinitionRef` and `processItemDefinitionRef`: the definitions and the versions that the process and
+ *   the task run, so that a worker can tell apart the forms of the versions still running;
+ * - `completedBy`: the principal that completes the task (`id` and `type`: `USER`, `APPLICATION` or `SYSTEM`);
+ * - `data`: the data of the task, already valid for its form.
+ *
+ * It answers:
+ * - `result`: `OK` lets the task be completed; `OK_AND_UPDATE` completes it with the `data` of the answer, which
+ *   has to be valid for the form of the task, read only fields included; `REJECTED` keeps the task as it is, and
+ *   needs one `ERROR` message at least;
+ * - `messages`: each with a `level` (`INFO`, `WARN` or `ERROR`), a `message`, and an optional `path`, the JSON
+ *   Pointer (RFC 6901) of a field in the data of the task, e.g. `/items/2/amount`; in a key, `~1` stands for `/`
+ *   and `~0` for `~`. `ERROR` messages only go with `REJECTED`.
+ *
+ * When the task is completed, the messages are added to its log. An answer that breaks these rules is a failure
+ * of the hook: see `completeProcessItemTask`.
+ *
+ */
+export interface ProcessItemDefinitionHooks {
+  /** A Temporal activity of a worker of the organization. */
+  processItemTaskPreComplete?: ProcessItemDefinitionHook
+}
+
+/** A Temporal activity of a worker of the organization. */
+export interface ProcessItemDefinitionHook {
+  /** The name of the activity, of 1 to 255 characters. */
+  activityName: string
+  /**
+   * The task queue that the worker polls, of 1 to 255 characters. The ones that KuFlow uses are not allowed.
+   *
+   */
+  activityTaskQueue: string
 }
 
 export interface ProcessDefinitionRef {
@@ -730,20 +799,168 @@ export interface ProcessItemTaskContextDataUpdateParams {
   data: JsonValue
 }
 
+export interface ApplicationPageItem {
+  id: string
+  code: string
+  name: string
+  tenantId: string
+}
+
+/**
+ * The assignment of a role of an Application, or of one of its business artifact definitions, to a principal.
+ *
+ */
+export interface ApplicationRbacEntry {
+  /** The code of the role. */
+  role: string
+  principalType?: ApplicationRbacPrincipalType
+  /** The id of the principal, also when it no longer exists. */
+  principalId?: string
+  /** With a GROUP principal that exists. */
+  groupCode?: string
+  /** With an API_KEY principal that exists. */
+  apiKeyCode?: string
+  /** With a TENANT_USER principal that exists. */
+  tenantUserEmail?: string
+  /** With an EXPRESSION principal. */
+  expression?: string
+}
+
+/**
+ * A business artifact definition of an Application: the form of the value of its business artifacts, the
+ * actions that their users can run, and how they are listed by default.
+ *
+ */
+export interface BusinessArtifactDefinition {
+  id: string
+  code: string
+  name: string
+  description: string
+  icon?: string
+  /** A form, with its parts as JSON. */
+  valueDefinition: BusinessArtifactDefinitionJsonDefinition
+  actionDefinitions: BusinessArtifactDefinitionActionDefinition[]
+  /** The criteria that its business artifacts are listed with by default. */
+  defaultFilter: BusinessArtifactDefinitionFilterCriterion[]
+  /** How its business artifacts are sorted by default. */
+  defaultSort?: BusinessArtifactDefinitionSort
+  rbacEntries: ApplicationRbacEntry[]
+}
+
+/** A form, with its parts as JSON. */
+export interface BusinessArtifactDefinitionJsonDefinition {
+  type: BusinessArtifactDefinitionFormType
+  /** Dictionary of <any> */
+  schema: Record<string, any>
+  /** Dictionary of <any> */
+  uiSchema?: Record<string, any>
+  /** Dictionary of <any> */
+  sampleData?: Record<string, any>
+  /** Dictionary of <any> */
+  i18N?: Record<string, any>
+  /** A Handlebars template. */
+  template?: string
+}
+
+/**
+ * An action that the users of a business artifact can run. The populated sub-field (`downloadable`,
+ * `startWorkflow`, `startProcess`, `createBusinessArtifact`) is dictated by `type`.
+ *
+ */
+export interface BusinessArtifactDefinitionActionDefinition {
+  id: string
+  /** Type of a Business Artifact action. */
+  type: BusinessArtifactActionType
+  code: string
+  name: string
+  requireConfirmation?: boolean
+  confirmationDescription?: string
+  /**
+   * How an action runs: INDIVIDUAL on one business artifact, BATCH on several at once, and GENERIC on none.
+   *
+   */
+  executionType: BusinessArtifactDefinitionActionExecutionType
+  /**
+   * How a BATCH action runs: PER_ARTIFACT, once for each business artifact, or BULK, once for all.
+   *
+   */
+  batchExecutionMode: BusinessArtifactDefinitionActionBatchExecutionMode
+  /** A jq expression over the business artifact that says when the action is available. */
+  availabilityExpression?: string
+  icon?: string
+  /** The roles that can run it. */
+  roles: string[]
+  /** The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts, and the form of its input. */
+  downloadable?: BusinessArtifactDefinitionActionDefinitionWorkflow
+  /** The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts, and the form of its input. */
+  startWorkflow?: BusinessArtifactDefinitionActionDefinitionWorkflow
+  startProcess?: BusinessArtifactDefinitionActionDefinitionStartProcess
+  createBusinessArtifact?: BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact
+}
+
+/** The workflow that an action of type DOWNLOADABLE or START_WORKFLOW starts, and the form of its input. */
+export interface BusinessArtifactDefinitionActionDefinitionWorkflow {
+  taskQueue?: string
+  workflowType?: string
+  /** A form, with its parts as JSON. */
+  inputDefinition?: BusinessArtifactDefinitionJsonDefinition
+}
+
+export interface BusinessArtifactDefinitionActionDefinitionStartProcess {
+  /** The Process Definition of the process that the action starts. */
+  processDefinitionId: string
+  /** Its code, while it exists. */
+  processDefinitionCode?: string
+  /** A jq expression over the business artifact that gives the metadata of the process. */
+  metadataExpression?: string
+}
+
+export interface BusinessArtifactDefinitionActionDefinitionCreateBusinessArtifact {
+  /** The code of the business artifact definition, of the same Application, that the action creates. */
+  businessArtifactDefinitionCode: string
+  /** A jq expression over the business artifact that gives the value of the one that it creates. */
+  dataExpression?: string
+}
+
+export interface BusinessArtifactDefinitionFilterCriterion {
+  /** What it filters by, as the search of business artifacts names it. */
+  code: string
+  operation: BusinessArtifactDefinitionFilterOperation
+  values: string[]
+}
+
+/** How its business artifacts are sorted by default. */
+export interface BusinessArtifactDefinitionSort {
+  /**
+   * What they are sorted by: createdDate, lastModifiedDate, or value.<code> for a field of its form.
+   *
+   */
+  code: string
+  direction: BusinessArtifactDefinitionSortDirection
+}
+
+export interface ApplicationRef {
+  id: string
+  code: string
+}
+
 export interface BusinessArtifactDefinitionRef {
   id: string
   code: string
 }
 
 /**
- * Params to create a Business Artifact. Either `businessArtifactDefinitionId` or
- * `businessArtifactDefinitionCode` (with `tenantId`) must be provided.
+ * Params to create a Business Artifact. Either `businessArtifactDefinitionId`, or `businessArtifactDefinitionCode`
+ * with `tenantId` and `applicationCode`, must be provided: a code is only unique in its application, and it is
+ * looked up in that one. With `businessArtifactDefinitionId`, the other three are ignored.
  *
  */
 export interface BusinessArtifactCreateParams {
   id?: string
   businessArtifactDefinitionId?: string
   tenantId?: string
+  /** The code of the application of the Business Artifact Definition. */
+  applicationCode?: string
   businessArtifactDefinitionCode?: string
   /** Json value. */
   data?: JsonValue
@@ -904,9 +1121,10 @@ export interface BusinessArtifactActionStartProcessPrepare {
 }
 
 /**
- * Params to create a Business Artifact Feed Item. Either `businessArtifactDefinitionId` or
- * `businessArtifactDefinitionCode` (with `tenantId`) must be provided. The populated sub-field (`thread`,
- * `message`) is dictated by `type`.
+ * Params to create a Business Artifact Feed Item. Either `businessArtifactDefinitionId`, or
+ * `businessArtifactDefinitionCode` with `tenantId` and `applicationCode`, must be provided: a code is only unique
+ * in its application, and it is looked up in that one. With `businessArtifactDefinitionId`, the other three are
+ * ignored. The populated sub-field (`thread`, `message`) is dictated by `type`.
  *
  */
 export interface BusinessArtifactFeedItemCreateParams {
@@ -915,6 +1133,8 @@ export interface BusinessArtifactFeedItemCreateParams {
   type: BusinessArtifactFeedItemType
   tenantId?: string
   businessArtifactDefinitionId?: string
+  /** The code of the application of the Business Artifact Definition. */
+  applicationCode?: string
   businessArtifactDefinitionCode?: string
   /**
    * ID of the thread in which the message is created; without it, the message is created at the top level of
@@ -1202,6 +1422,35 @@ export interface ProcessAction extends AbstractAudited {
 }
 
 /**
+ * A whole Application: the business artifact definitions that it groups, live and in their order, and the
+ * permissions of each one and of the Application. Its parts refer to each other by code: a business artifact
+ * definition that an action creates.
+ *
+ */
+export interface Application extends AbstractAudited {
+  id: string
+  code: string
+  name: string
+  description?: string
+  icon?: string
+  /**
+   * Whether the Application is confidential: its business artifacts are encrypted with its own key.
+   *
+   */
+  encrypted?: boolean
+  tenantId: string
+  /**
+   * A hash of the whole Application. Any change in it gives another one, including a change in its
+   * permissions or in one of its business artifact definitions.
+   *
+   */
+  revision: string
+  rbacEntries: ApplicationRbacEntry[]
+  /** Its live business artifact definitions, in their order. */
+  businessArtifactDefinitions: BusinessArtifactDefinition[]
+}
+
+/**
  * A Business Artifact action invocation. The populated sub-field
  * (`startWorkflow`, `startProcess`, `downloadable`, `createArtifact`) is
  * dictated by `type`.
@@ -1245,6 +1494,7 @@ export interface BusinessArtifactFeedItem extends AbstractAudited {
   type: BusinessArtifactFeedItemType
   /** Tenant ID. */
   tenantId: string
+  applicationRef: ApplicationRef
   businessArtifactDefinitionRef: BusinessArtifactDefinitionRef
   /** ID of the thread this message is in, if any. */
   businessArtifactFeedItemThreadId?: string
@@ -1344,6 +1594,10 @@ export interface ProcessItemPage extends Page {
   content: ProcessItemPageItem[]
 }
 
+export interface ApplicationPage extends Page {
+  content: ApplicationPageItem[]
+}
+
 export interface BusinessArtifactPage extends Page {
   content: BusinessArtifactPageItem[]
 }
@@ -1392,7 +1646,7 @@ export interface ProcessPageItem extends AbstractDeleted {
   state: ProcessState
   processDefinitionRef: ProcessDefinitionRef
   /** Principal ID. */
-  initiatorId?: string
+  initiatorId: string
   /** Tenant ID. */
   tenantId: string
 }
@@ -1407,14 +1661,14 @@ export interface Process extends AbstractDeleted {
   uri?: string
   /** Process state */
   state: ProcessState
-  processDefinitionRef?: ProcessDefinitionRef
+  processDefinitionRef: ProcessDefinitionRef
   /** Json value. */
   metadata?: JsonValue
   /** Json value. */
   entity?: JsonValue
   processRelated?: ProcessRelated
   /** Process initiator id, Principal ID. */
-  initiatorId?: string
+  initiatorId: string
   /** Tenant ID. */
   tenantId: string
 }
@@ -1465,6 +1719,7 @@ export interface BusinessArtifactPageItem extends AbstractDeleted {
   uri?: string
   /** Tenant ID. */
   tenantId: string
+  applicationRef: ApplicationRef
   businessArtifactDefinitionRef: BusinessArtifactDefinitionRef
 }
 
@@ -1478,6 +1733,7 @@ export interface BusinessArtifact extends AbstractDeleted {
   uri?: string
   /** Tenant ID. */
   tenantId: string
+  applicationRef: ApplicationRef
   businessArtifactDefinitionRef: BusinessArtifactDefinitionRef
   /** Json value. */
   data?: JsonValue
@@ -1538,12 +1794,30 @@ export type ProcessItemTaskState = 'READY' | 'CLAIMED' | 'COMPLETED' | 'CANCELLE
 export type ProcessItemTaskLogLevel = 'INFO' | 'WARN' | 'ERROR'
 /** Defines values for ProcessItemAiAssistanceState. */
 export type ProcessItemAiAssistanceState = 'PENDING' | 'COMPLETED' | 'FAILED'
+/** Defines values for ApplicationRbacPrincipalType. */
+export type ApplicationRbacPrincipalType = 'TENANT_USER' | 'GROUP' | 'API_KEY' | 'EXPRESSION'
+/** Defines values for BusinessArtifactDefinitionFormType. */
+export type BusinessArtifactDefinitionFormType = 'FORMIO' | 'JSON_FORMS'
 /** Defines values for BusinessArtifactActionType. */
 export type BusinessArtifactActionType =
   | 'START_WORKFLOW'
   | 'START_PROCESS'
   | 'DOWNLOADABLE'
   | 'CREATE_BUSINESS_ARTIFACT'
+/** Defines values for BusinessArtifactDefinitionActionExecutionType. */
+export type BusinessArtifactDefinitionActionExecutionType = 'INDIVIDUAL' | 'BATCH' | 'GENERIC'
+/** Defines values for BusinessArtifactDefinitionActionBatchExecutionMode. */
+export type BusinessArtifactDefinitionActionBatchExecutionMode = 'PER_ARTIFACT' | 'BULK'
+/** Defines values for BusinessArtifactDefinitionFilterOperation. */
+export type BusinessArtifactDefinitionFilterOperation =
+  | 'EQUAL'
+  | 'LESS_THAN_OR_EQUAL_TO'
+  | 'GREATER_THAN_OR_EQUAL_TO'
+  | 'BETWEEN'
+  | 'CONTAINS'
+  | 'IN'
+/** Defines values for BusinessArtifactDefinitionSortDirection. */
+export type BusinessArtifactDefinitionSortDirection = 'ASC' | 'DESC'
 /** Defines values for BusinessArtifactActionStatus. */
 export type BusinessArtifactActionStatus = 'REQUESTED' | 'COMPLETED' | 'CANCELED' | 'ERROR'
 /** Defines values for BusinessArtifactFeedItemType. */
@@ -2050,6 +2324,45 @@ export interface ProcessItemDownloadProcessItemTaskDataWebformsAsDocumentRespons
 }
 
 /** Optional parameters. */
+export interface ApplicationFindApplicationsOptionalParams extends coreClient.OperationOptions {
+  /** The number of records returned within a single API call. */
+  size?: number
+  /** The page number of the current page in the returned records, 0 is the first page. */
+  page?: number
+  /**
+   * Sorting criteria in the format: property{,asc|desc}. Example: createdAt,desc
+   *
+   * Default sort order is ascending. Multiple sort criteria are supported.
+   *
+   * Please refer to the method description for supported properties.
+   *
+   */
+  sort?: string[]
+  /** Filter by tenantId. */
+  tenantId?: string[]
+  /** Filter by application codes. */
+  applicationCode?: string[]
+}
+
+/** Contains response data for the findApplications operation. */
+export type ApplicationFindApplicationsResponse = ApplicationPage
+
+/** Optional parameters. */
+export interface ApplicationRetrieveApplicationOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the retrieveApplication operation. */
+export type ApplicationRetrieveApplicationResponse = Application
+
+/** Optional parameters. */
+export interface ApplicationUpdateApplicationOptionalParams extends coreClient.OperationOptions {
+  /** When true, nothing is applied, and the answer is what it would be. */
+  dryRun?: boolean
+}
+
+/** Contains response data for the updateApplication operation. */
+export type ApplicationUpdateApplicationResponse = Application
+
+/** Optional parameters. */
 export interface BusinessArtifactFindBusinessArtifactsOptionalParams extends coreClient.OperationOptions {
   /** The number of records returned within a single API call. */
   size?: number
@@ -2071,20 +2384,30 @@ export interface BusinessArtifactFindBusinessArtifactsOptionalParams extends cor
    * deleted Business Artifacts are returned with their `deletedAt` and `deletedBy` fields set. They are only
    * returned when the request identifies exactly one Business Artifact Definition — by exactly one
    * `businessArtifactDefinitionId`, or by exactly one `businessArtifactDefinitionCode` together with exactly one
-   * `tenantId` (codes are unique per tenant) — and the credentials can archive or supervise its Business
-   * Artifacts; otherwise they are silently left out.
+   * `tenantId` and exactly one `applicationCode` (a code is only unique in its application) — and the
+   * credentials can archive or supervise its Business Artifacts; otherwise they are silently left out.
    *
    */
   deleted?: DeletedQueryParam
+  /** Filter by application codes. */
+  applicationCode?: string[]
   /** Filter by an array of business artifact definition ids. */
   businessArtifactDefinitionId?: string[]
-  /** Filter by an array of business artifact definition codes. */
+  /**
+   * Filter by an array of business artifact definition codes. A code is only unique in its application: with
+   * `applicationCode`, only the definitions of those applications match.
+   *
+   */
   businessArtifactDefinitionCode?: string[]
   /**
    * Filter by indexed field values. Each value is an expression with the format
    * `fieldCode operation value1 value2...` (space-separated).
    *
    * Supported operations: `eq`, `le`, `ge`, `between`, `contains`, `in`.
+   *
+   * It needs exactly one Business Artifact Definition: one `businessArtifactDefinitionId`, or one
+   * `businessArtifactDefinitionCode` that names only one definition. When several applications use that code,
+   * `applicationCode` says which.
    *
    */
   value?: string[]

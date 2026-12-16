@@ -108,9 +108,9 @@ export class ProcessDefinitionOperationsImpl implements ProcessDefinitionOperati
    *   gives.
    * - Of a form, its content (its `jsonDefinition`, but its `type`). Of a task, what it does (its
    * `task`).
-   * - The name of a form, and the name, description and notifications of a task or thread, while only
-   * the draft
-   *   has it: in a published version they would change at once.
+   * - The name of a form, the name, description and notifications of a task or thread, and the hooks of
+   * a task,
+   *   while only the draft has it: in a published version they would change at once.
    *
    * Codes, types and permissions (`rbacEntries`) do not change. A new task or thread has no permissions,
    * and it

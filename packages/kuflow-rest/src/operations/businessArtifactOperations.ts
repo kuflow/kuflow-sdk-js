@@ -90,8 +90,15 @@ export class BusinessArtifactOperations {
   public async findBusinessArtifacts(
     options?: BusinessArtifactFindBusinessArtifactsOptionalExtParams,
   ): Promise<BusinessArtifactFindBusinessArtifactsResponse> {
-    const { sort, tenantId, businessArtifactDefinitionId, businessArtifactDefinitionCode, value, ...optionsRest } =
-      options ?? {}
+    const {
+      sort,
+      tenantId,
+      businessArtifactDefinitionId,
+      businessArtifactDefinitionCode,
+      applicationCode,
+      value,
+      ...optionsRest
+    } = options ?? {}
 
     return await this.businessArtifactOperations.findBusinessArtifacts({
       ...optionsRest,
@@ -105,6 +112,7 @@ export class BusinessArtifactOperations {
         typeof businessArtifactDefinitionCode === 'string'
           ? [businessArtifactDefinitionCode]
           : businessArtifactDefinitionCode,
+      applicationCode: typeof applicationCode === 'string' ? [applicationCode] : applicationCode,
       value: typeof value === 'string' ? [value] : value,
     })
   }

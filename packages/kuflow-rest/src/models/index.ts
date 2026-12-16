@@ -272,14 +272,19 @@ export interface BusinessArtifactFindBusinessArtifactsOptionalExtParams extends 
    * deleted Business Artifacts are returned with their `deletedAt` and `deletedBy` fields set. They are only
    * returned when the request identifies exactly one Business Artifact Definition — by exactly one
    * `businessArtifactDefinitionId`, or by exactly one `businessArtifactDefinitionCode` together with exactly one
-   * `tenantId` (codes are unique per tenant) — and the credentials can archive or supervise its Business
-   * Artifacts; otherwise they are silently left out.
+   * `tenantId` and exactly one `applicationCode` (a code is only unique in its application) — and the credentials
+   * can archive or supervise its Business Artifacts; otherwise they are silently left out.
    */
   deleted?: DeletedQueryParam
   /** Filter by an array of business artifact definition ids. */
   businessArtifactDefinitionId?: string | string[]
-  /** Filter by an array of business artifact definition codes. */
+  /**
+   * Filter by an array of business artifact definition codes. A code is only unique in its application: with
+   * `applicationCode`, only the definitions of those applications match.
+   */
   businessArtifactDefinitionCode?: string | string[]
+  /** Filter by an array of application codes. */
+  applicationCode?: string | string[]
   /**
    * Filter by indexed field values. Each value is an expression with the format
    * `fieldCode operation value1 value2...` (space-separated).

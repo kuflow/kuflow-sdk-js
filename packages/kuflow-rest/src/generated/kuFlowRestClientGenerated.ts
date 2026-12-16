@@ -26,6 +26,7 @@ import * as coreClient from '@azure/core-client'
 
 import type { KuFlowRestClientGeneratedOptionalParams } from './models'
 import {
+  ApplicationOperationsImpl,
   AuthenticationOperationsImpl,
   BusinessArtifactOperationsImpl,
   DocumentImpl,
@@ -41,6 +42,7 @@ import {
   WorkerOperationsImpl,
 } from './operations'
 import type {
+  ApplicationOperations,
   AuthenticationOperations,
   BusinessArtifactOperations,
   Document,
@@ -105,6 +107,7 @@ export class KuFlowRestClientGenerated extends coreClient.ServiceClient {
     this.processDefinitionOperations = new ProcessDefinitionOperationsImpl(this)
     this.processOperations = new ProcessOperationsImpl(this)
     this.processItemOperations = new ProcessItemOperationsImpl(this)
+    this.applicationOperations = new ApplicationOperationsImpl(this)
     this.businessArtifactOperations = new BusinessArtifactOperationsImpl(this)
     this.document = new DocumentImpl(this)
     this.workerOperations = new WorkerOperationsImpl(this)
@@ -120,6 +123,7 @@ export class KuFlowRestClientGenerated extends coreClient.ServiceClient {
   processDefinitionOperations: ProcessDefinitionOperations
   processOperations: ProcessOperations
   processItemOperations: ProcessItemOperations
+  applicationOperations: ApplicationOperations
   businessArtifactOperations: BusinessArtifactOperations
   document: Document
   workerOperations: WorkerOperations

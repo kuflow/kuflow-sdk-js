@@ -571,6 +571,7 @@ describe('KuFlow activities', () => {
           tenantId,
           businessArtifactDefinitionId,
           businessArtifactDefinitionCode: 'CODE',
+          applicationCode: 'APP',
           value: ['FIELD_1 eq 1', 'FIELD_2 eq 2'],
           deleted: 'EXCLUDE',
         })
@@ -583,6 +584,7 @@ describe('KuFlow activities', () => {
         tenantIds: [tenantId],
         businessArtifactDefinitionIds: [businessArtifactDefinitionId],
         businessArtifactDefinitionCodes: ['CODE'],
+        applicationCodes: ['APP'],
         values: ['FIELD_1 eq 1', 'FIELD_2 eq 2'],
         deleted: 'EXCLUDE',
       })
@@ -600,6 +602,7 @@ describe('KuFlow activities', () => {
             body.id === businessArtifact.id &&
             body.tenantId === businessArtifact.tenantId &&
             body.businessArtifactDefinitionCode === 'CODE' &&
+            body.applicationCode === 'APP' &&
             body.data.value.key === 'value',
         )
         .reply(201, JSON.stringify(businessArtifact))
@@ -608,6 +611,7 @@ describe('KuFlow activities', () => {
         id: businessArtifact.id,
         tenantId: businessArtifact.tenantId,
         businessArtifactDefinitionCode: 'CODE',
+        applicationCode: 'APP',
         data: { value: { key: 'value' } },
       })
 
@@ -777,6 +781,7 @@ describe('KuFlow activities', () => {
             body.tenantId === tenantId &&
             body.businessArtifactDefinitionId === businessArtifactDefinitionId &&
             body.businessArtifactDefinitionCode === 'BAD_CODE' &&
+            body.applicationCode === 'APP' &&
             body.businessArtifactFeedItemThreadId === businessArtifactFeedItemThreadId &&
             body.status === 'RUNNING' &&
             body.progress.completed === 3 &&
@@ -793,6 +798,7 @@ describe('KuFlow activities', () => {
         tenantId,
         businessArtifactDefinitionId,
         businessArtifactDefinitionCode: 'BAD_CODE',
+        applicationCode: 'APP',
         businessArtifactFeedItemThreadId,
         status: 'RUNNING',
         progress: { completed: 3, total: 10 },
@@ -957,6 +963,11 @@ describe('KuFlow activities', () => {
         { businessArtifactDefinitionCode: 'CODE', data },
         "'tenantId' is required when using 'businessArtifactDefinitionCode'",
       ],
+      [
+        'KuFlow_Engine_createBusinessArtifact',
+        { tenantId: id, businessArtifactDefinitionCode: 'CODE', data },
+        "'applicationCode' is required when using 'businessArtifactDefinitionCode'",
+      ],
       ['KuFlow_Engine_retrieveBusinessArtifact', {}, "'businessArtifactId' is required"],
       ['KuFlow_Engine_deleteBusinessArtifact', {}, "'businessArtifactId' is required"],
       ['KuFlow_Engine_updateBusinessArtifact', { data }, "'businessArtifactId' is required"],
@@ -1028,6 +1039,11 @@ describe('KuFlow activities', () => {
         'KuFlow_Engine_createBusinessArtifactFeedItem',
         { id, type: 'MESSAGE', businessArtifactDefinitionCode: 'CODE', message: { text: 'A message' } },
         "'tenantId' is required when using 'businessArtifactDefinitionCode'",
+      ],
+      [
+        'KuFlow_Engine_createBusinessArtifactFeedItem',
+        { id, type: 'MESSAGE', tenantId: id, businessArtifactDefinitionCode: 'CODE', message: { text: 'A message' } },
+        "'applicationCode' is required when using 'businessArtifactDefinitionCode'",
       ],
       [
         'KuFlow_Engine_createBusinessArtifactFeedItem',

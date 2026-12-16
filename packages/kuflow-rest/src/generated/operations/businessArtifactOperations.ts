@@ -436,6 +436,7 @@ const findBusinessArtifactsOperationSpec: coreClient.OperationSpec = {
     Parameters.sort,
     Parameters.tenantId,
     Parameters.deleted,
+    Parameters.applicationCode,
     Parameters.businessArtifactDefinitionId,
     Parameters.businessArtifactDefinitionCode,
     Parameters.value,
